@@ -1,5 +1,12 @@
 # MORC
+MORC
 
+""License: MIT" (https://img.shields.io/badge/License-MIT-yellow.svg)" (LICENSE)
+""GitHub Release" (https://img.shields.io/github/v/release/JANUARPROGRAM/MORC?include_prereleases&label=release)" (https://github.com/JANUARPROGRAM/MORC/releases)
+""GitHub Issues" (https://img.shields.io/github/issues/JANUARPROGRAM/MORC)" (https://github.com/JANUARPROGRAM/MORC/issues)
+""GitHub Stars" (https://img.shields.io/github/stars/JANUARPROGRAM/MORC)" (https://github.com/JANUARPROGRAM/MORC/stargazers)
+""GitHub Last Commit" (https://img.shields.io/github/last-commit/JANUARPROGRAM/MORC)" (https://github.com/JANUARPROGRAM/MORC/commits/main)
+""Platform" (https://img.shields.io/badge/platform-Termux%20%7C%20Linux%20%7C%20Windows%20%7C%20macOS-blue)" (README.md)
 **MORC** adalah bahasa pemrograman bersintaks bersih (berbasis indentasi) dengan tipe statis bertahap, `enum` + pattern matching,
 SQL bawaan, modul, dan executable mandiri. Compiler, VM, dan pustaka runtime-nya ditulis dalam C11 tanpa dependensi eksternal.
 
