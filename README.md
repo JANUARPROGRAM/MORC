@@ -113,6 +113,6 @@ Build pertama mengompilasi SQLite bawaan (sekali saja). Tanpa database: `MORC_NO
 ## Dokumentasi
 
 [Indeks dokumentasi](docs/README.md) · [Spesifikasi bahasa](docs/LANGUAGE_SPEC.md) · [Sintaks](docs/SYNTAX_SPEC.md) ·
-[Kode error](docs/ERROR_CODES.md) · [Bytecode](docs/BYTECODE.md) · [Changelog](CHANGELOG.md) · [Keamanan](SECURITY.md)
+[Kode error](docs/ERROR_CODES.md) · [Bytecode](docs/BYTECODE.md) · [Changelog](CHANGELOG.md) · [Keamanan](SECURITY.md) · .[OBJECTIVE]. (OBJECTIVE.md)
 
 SQLite disertakan di `third_party/sqlite` (domain publik) — lihat [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
