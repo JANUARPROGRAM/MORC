@@ -1,0 +1,11 @@
+enum C
+    R
+    G
+    B
+
+x = C.R
+match x
+    case C.R
+        show "r"
+    case C.G
+        show "g"

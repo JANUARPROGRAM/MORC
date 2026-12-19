@@ -1,0 +1,11 @@
+database db = connect ":memory:"
+sql db:
+    CREATE TABLE a (n INTEGER)
+transaction db:
+    sql db:
+        INSERT INTO a VALUES (1)
+    sql db:
+        INSERT INTO a VALUES (2)
+r = sql db:
+    SELECT n FROM a ORDER BY n
+show r

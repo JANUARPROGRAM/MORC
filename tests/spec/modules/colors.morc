@@ -1,0 +1,13 @@
+enum Color
+    Red
+    Green
+    Rgb(Int, Int, Int)
+
+make name(c: Color)
+    match c
+        case Color.Red
+            give "merah"
+        case Color.Green
+            give "hijau"
+        case Color.Rgb(r, g, b)
+            give "rgb {r},{g},{b}"

@@ -1,0 +1,8 @@
+make greet(name)
+    give "Halo, {name}!"
+
+make add(a: Int, b: Int) -> Int
+    give a + b
+
+show greet("Januar")
+show add(2, 3)

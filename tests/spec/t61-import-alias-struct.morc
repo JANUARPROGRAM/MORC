@@ -1,0 +1,7 @@
+import "modules/shapes.morc" as sh
+
+o = sh.origin()
+show o
+p: sh.Point = sh.Point(x: 3, y: 4)
+show sh.norm1(p)
+show p.x

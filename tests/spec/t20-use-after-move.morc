@@ -1,0 +1,6 @@
+owned struct Handle
+    id: Int
+
+a = Handle(id: 1)
+b = move a
+show a.id

@@ -1,0 +1,5 @@
+owned struct Handle
+    id: Int
+
+a = Handle(id: 1)
+b = a

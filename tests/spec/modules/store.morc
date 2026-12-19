@@ -1,0 +1,12 @@
+database db = connect ":memory:"
+sql db:
+    CREATE TABLE items (name TEXT)
+
+make add_item(n)
+    sql db:
+        INSERT INTO items VALUES (:n)
+
+make all_items()
+    r = sql db:
+        SELECT name FROM items ORDER BY name
+    give r

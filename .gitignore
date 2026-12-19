@@ -1,0 +1,10 @@
+build/
+build-*/
+dist/
+bin/
+*.morcb
+*.db
+*.exe
+!third_party/**
+.DS_Store
+morc_spec_t98.db

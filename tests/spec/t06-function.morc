@@ -1,0 +1,4 @@
+make add(a: Int, b: Int) -> Int
+    give a + b
+
+show add(2, 3)

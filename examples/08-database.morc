@@ -1,0 +1,20 @@
+# ":memory:" = database sementara di RAM. Ganti dengan "app.db" untuk menyimpan ke file.
+database app = connect ":memory:"
+
+sql app:
+    CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, age INTEGER)
+
+sql app:
+    INSERT INTO users (name, age) VALUES ('Januar', 18), ('Alex', 30), ('Morgan', 25)
+
+minimum_age = 20
+
+users = sql app:
+    SELECT id, name, age
+    FROM users
+    WHERE age >= :minimum_age
+    ORDER BY id
+
+for user in users
+    show "Nama: {user.name}"
+    show "Umur: {user.age}"

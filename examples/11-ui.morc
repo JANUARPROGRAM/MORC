@@ -1,0 +1,17 @@
+app "MORC Counter"
+
+state count = 0
+
+window main:
+    title = "Aplikasi MORC"
+    size = (800, 600)
+
+    column:
+        text "Halo dari MORC!"
+
+        button "Tambah":
+            count = count + 1
+
+        text "Jumlah: {count}"
+
+run main

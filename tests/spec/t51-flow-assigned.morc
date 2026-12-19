@@ -1,0 +1,6 @@
+x: Int
+if true
+    x = 1
+otherwise
+    x = 2
+show x

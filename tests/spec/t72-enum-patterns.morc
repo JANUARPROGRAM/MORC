@@ -1,0 +1,23 @@
+enum R
+    Ok(Int)
+    Err(String)
+
+make desc(r: R)
+    match r
+        case R.Ok(0)
+            give "nol"
+        case R.Ok(n)
+            give "ok {n}"
+        case R.Err(_)
+            give "gagal"
+
+show desc(R.Ok(0))
+show desc(R.Ok(7))
+show desc(R.Err("x"))
+
+c = R.Err("boom")
+match c
+    case R.Err(msg)
+        show "pesan: {msg}"
+    case other
+        show "lainnya"

@@ -1,0 +1,8 @@
+x = 5
+match x
+    case 1
+        show "satu"
+    case 5
+        show "lima"
+    case other
+        show "lain"

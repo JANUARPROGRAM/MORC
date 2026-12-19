@@ -1,0 +1,3 @@
+database db = connect ":memory:"
+x = sql db:
+    SELEC 1

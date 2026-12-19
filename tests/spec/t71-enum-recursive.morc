@@ -1,0 +1,17 @@
+enum Expr
+    Num(Int)
+    Add(Expr, Expr)
+    Neg(Expr)
+
+make eval(e: Expr) -> Int
+    match e
+        case Expr.Num(n)
+            give n
+        case Expr.Add(a, b)
+            give eval(a) + eval(b)
+        case Expr.Neg(x)
+            give 0 - eval(x)
+
+tree = Expr.Add(Expr.Num(2), Expr.Neg(Expr.Num(5)))
+show eval(tree)
+show tree

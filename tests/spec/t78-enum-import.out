@@ -1,0 +1,4 @@
+merah
+rgb 1,2,3
+colors.Color.Rgb(1, 2, 3)
+r=1

@@ -1,0 +1,8 @@
+
+make divide(a, b)
+    require b != 0
+    give a / b
+
+result = divide(100, 5)
+
+show result

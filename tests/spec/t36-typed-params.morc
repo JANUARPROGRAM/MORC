@@ -1,0 +1,5 @@
+make area(w: Float, h: Float) -> Float
+    give w * h
+
+show area(2, 3.5)
+show area(h: 2.0, w: 4.0)

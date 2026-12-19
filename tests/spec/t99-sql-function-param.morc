@@ -1,0 +1,13 @@
+database db = connect ":memory:"
+sql db:
+    CREATE TABLE p (n TEXT)
+
+make add(d, v)
+    sql d:
+        INSERT INTO p VALUES (:v)
+
+add(db, "a")
+add(db, "b")
+r = sql db:
+    SELECT n FROM p ORDER BY n
+show r

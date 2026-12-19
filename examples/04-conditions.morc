@@ -1,0 +1,10 @@
+
+score = 87
+
+if score >= 90
+    show "Sempurna"
+otherwise
+    if score >= 75
+        show "Bagus"
+    otherwise
+        show "Terus belajar"

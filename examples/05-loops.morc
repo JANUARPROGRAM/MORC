@@ -1,0 +1,9 @@
+
+repeat 5
+    show "MORC sedang berjalan"
+
+count = 1
+
+while count <= 10
+    show count
+    count = count + 1

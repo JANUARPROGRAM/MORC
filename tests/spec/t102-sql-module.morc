@@ -1,0 +1,5 @@
+import "modules/store.morc"
+
+store.add_item("pena")
+store.add_item("buku")
+show store.all_items()

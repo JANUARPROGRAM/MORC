@@ -1,0 +1,173 @@
+name: build
+
+# Membangun MORC untuk Linux (x86-64, ARM64), macOS (Apple Silicon, Intel), dan Windows (x86-64),
+# menguji tiap binary di OS-nya, dan (pada tag vX.Y.Z) menerbitkan GitHub Release.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------- Linux + Windows (cross-compile dengan zig)
+  build-linux-windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Pasang zig
+        run: python3 -m pip install ziglang
+      - name: Bangun
+        run: |
+          sh scripts/build-zig.sh x86_64-linux-musl   dist/morc-linux-x86_64
+          sh scripts/build-zig.sh aarch64-linux-musl  dist/morc-linux-aarch64
+          sh scripts/build-zig.sh x86_64-windows-gnu  dist/morc-windows-x86_64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-linux-windows
+          path: dist/*
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------- macOS (native, Apple clang)
+  build-macos:
+    runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bangun arm64 (Apple Silicon)
+        run: |
+          mkdir -p dist
+          BUILD_DIR=build-arm64 CC="clang -arch arm64" sh build.sh
+          cp build-arm64/morc dist/morc-macos-arm64
+      - name: Bangun x86_64 (Intel)
+        run: |
+          BUILD_DIR=build-x64 CC="clang -arch x86_64" sh build.sh
+          cp build-x64/morc dist/morc-macos-x86_64
+      - name: Uji arm64 (native)
+        id: t_arm
+        continue-on-error: true
+        run: sh tests/run_spec.sh dist/morc-macos-arm64
+      - name: Uji x86_64 (lewat Rosetta)
+        id: t_x64
+        continue-on-error: true
+        run: |
+          printf '#!/bin/sh\nexec arch -x86_64 "%s/dist/morc-macos-x86_64" "$@"\n' "$PWD" > /tmp/morc-x64.sh
+          chmod +x /tmp/morc-x64.sh
+          MORC_RUNNER="arch -x86_64" sh tests/run_spec.sh /tmp/morc-x64.sh
+      - name: Catat hasil uji
+        if: always()
+        run: |
+          echo "${{ steps.t_arm.outcome }}" > dist/status-macos-arm64.txt
+          echo "${{ steps.t_x64.outcome }}" > dist/status-macos-x86_64.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-macos
+          path: dist/*
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------- uji Linux
+  test-linux:
+    needs: build-linux-windows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bin-linux-windows
+          path: dist
+      - name: Uji x86_64 (native)
+        run: |
+          chmod +x dist/morc-linux-x86_64
+          dist/morc-linux-x86_64 --version
+          sh tests/run_spec.sh dist/morc-linux-x86_64
+      - name: Uji aarch64 (emulasi qemu)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-user-static
+          chmod +x dist/morc-linux-aarch64
+          printf '#!/bin/sh\nexec qemu-aarch64-static "%s/dist/morc-linux-aarch64" "$@"\n' "$PWD" > /tmp/morc-a64.sh
+          chmod +x /tmp/morc-a64.sh
+          MORC_RUNNER=qemu-aarch64-static sh tests/run_spec.sh /tmp/morc-a64.sh
+
+  # ---------------------------------------------------------------- uji Windows (native)
+  test-windows:
+    needs: build-linux-windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bin-linux-windows
+          path: dist
+      - name: Uji
+        id: t
+        continue-on-error: true
+        run: |
+          dist/morc-windows-x86_64.exe --version
+          sh tests/run_spec.sh dist/morc-windows-x86_64.exe
+      - name: Catat hasil uji
+        if: always()
+        run: |
+          mkdir -p status
+          echo "${{ steps.t.outcome }}" > status/status-windows-x86_64.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: status-windows
+          path: status/*
+
+  # ---------------------------------------------------------------- rilis (hanya pada tag v*)
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-linux-windows, build-macos, test-linux, test-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Susun berkas rilis
+        run: |
+          mkdir -p release
+          cp artifacts/morc-* release/
+          cd release && sha256sum morc-* > SHA256SUMS && cd ..
+          st() { if [ -f "artifacts/status-$1.txt" ]; then cat "artifacts/status-$1.txt"; else echo "tidak-tercatat"; fi; }
+          label() { case "$1" in success) echo "lulus semua test";; failure) echo "ada test yang gagal";; *) echo "$1";; esac; }
+          {
+            echo "## MORC ${GITHUB_REF_NAME}"
+            echo
+            echo "Pasang cepat — Linux / macOS / Termux:"
+            echo '```sh'
+            echo "curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/install.sh | sh"
+            echo '```'
+            echo "Windows (PowerShell):"
+            echo '```powershell'
+            echo "irm https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/install.ps1 | iex"
+            echo '```'
+            echo
+            echo "| OS | Berkas | Uji otomatis di CI |"
+            echo "|---|---|---|"
+            echo "| Linux x86-64 | \`morc-linux-x86_64\` | lulus semua test |"
+            echo "| Linux ARM64 (Termux/Android, Raspberry Pi) | \`morc-linux-aarch64\` | lulus semua test (emulasi qemu) |"
+            echo "| macOS Apple Silicon | \`morc-macos-arm64\` | $(label "$(st macos-arm64)") |"
+            echo "| macOS Intel | \`morc-macos-x86_64\` | $(label "$(st macos-x86_64)") |"
+            echo "| Windows x86-64 | \`morc-windows-x86_64.exe\` | $(label "$(st windows-x86_64)") |"
+            echo
+            echo "Verifikasi: bandingkan \`sha256sum\` berkas yang diunduh dengan \`SHA256SUMS\`."
+          } > notes.md
+      - name: Terbitkan Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release/* --title "MORC ${GITHUB_REF_NAME}" --notes-file notes.md

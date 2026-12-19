@@ -1,0 +1,12 @@
+
+require security.server
+
+allow network
+allow database
+
+deny filesystem.root
+
+make process_request(input)
+    require input != null
+
+    show "Permintaan lolos validasi"

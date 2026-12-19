@@ -1,0 +1,10 @@
+database db = connect "morc_spec_t98.db"
+sql db:
+    DROP TABLE IF EXISTS kv
+sql db:
+    CREATE TABLE kv (k TEXT PRIMARY KEY, v INTEGER)
+sql db:
+    INSERT INTO kv VALUES ('a', 1), ('b', 2)
+total = sql db:
+    SELECT SUM(v) AS s FROM kv
+show total[0].s

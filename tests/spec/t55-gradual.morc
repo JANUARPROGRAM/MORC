@@ -1,0 +1,7 @@
+make double(x)
+    give x * 2
+
+show double(21)
+show double(1.5)
+y = double(2) + 1
+show y

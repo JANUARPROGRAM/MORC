@@ -1,0 +1,117 @@
+(* MORC — grammar formal, M0 (draft). Notasi: ISO 14977 yang disederhanakan.
+   =  definisi   |  atau   [ ] opsional   { } ulang   ( ) grup   "x" terminal   komentar diapit kurung-bintang
+
+   Token layout dihasilkan LEXER dari indentasi (SYNTAX_SPEC §1):
+     NEWLINE  INDENT  DEDENT  EOF
+   Token lain: IDENT INT FLOAT STRING (STRING membawa bagian interpolasi) SQLTEXT.
+   SQLTEXT = teks mentah satu blok SQL (lexer masuk mode mentah setelah "sql" IDENT ":").
+   Di dalam ( ) [ ] { } NEWLINE/INDENT/DEDENT tidak dihasilkan.
+   Grammar ini belum divalidasi oleh parser nyata. *)
+
+program        = { NEWLINE } { top_item } EOF ;
+
+top_item       = security_dir | import_dir | declaration | statement ;
+
+(* ---------- import (harus di awal berkas, sebelum deklarasi/pernyataan lain) ---------- *)
+import_dir     = "import" STRING [ IDENT ] NEWLINE ;   (* IDENT kontekstual "as" lalu nama alias *)
+
+(* ---------- direktif keamanan ---------- *)
+security_dir   = "require" "security" "." profile NEWLINE
+               | ( "allow" | "deny" ) permission NEWLINE ;
+profile        = "standard" | "strict" | "server" | "mobile"
+               | "desktop" | "sandbox" | "custom" ;
+permission     = IDENT { "." IDENT } ;
+
+(* ---------- deklarasi ---------- *)
+declaration    = function_decl | struct_decl | enum_decl | trait_decl | impl_decl
+               | database_decl | state_decl | computed_decl | app_decl | window_decl ;
+
+function_decl  = "make" IDENT "(" [ param_list ] ")" [ "->" type ] block [ end_mark ] ;
+param_list     = param { "," param } ;
+param          = IDENT [ ":" type ] ;
+
+struct_decl    = [ "owned" ] "struct" IDENT [ generic_params ] field_block [ end_mark ] ;
+enum_decl      = [ "owned" ] "enum" IDENT [ generic_params ] variant_block [ end_mark ] ;
+trait_decl     = "trait" IDENT [ generic_params ] trait_block [ end_mark ] ;
+impl_decl      = "impl" [ IDENT "for" ] type block [ end_mark ] ;
+generic_params = "<" IDENT { "," IDENT } ">" ;
+
+field_block    = NEWLINE INDENT field_decl { field_decl } DEDENT ;
+field_decl     = IDENT ":" type NEWLINE ;
+variant_block  = NEWLINE INDENT variant { variant } DEDENT ;
+variant        = IDENT [ "(" type { "," type } ")" ] NEWLINE ;
+trait_block    = NEWLINE INDENT { function_sig } DEDENT ;
+function_sig   = "make" IDENT "(" [ param_list ] ")" [ "->" type ] NEWLINE ;
+
+database_decl  = "database" IDENT "=" "connect" expr NEWLINE ;
+state_decl     = "state" IDENT [ ":" type ] "=" expr NEWLINE ;
+computed_decl  = "computed" IDENT [ ":" type ] "=" expr NEWLINE ;
+
+app_decl       = "app" STRING NEWLINE ;
+window_decl    = "window" IDENT ":" ui_block [ end_mark ] ;
+ui_block       = NEWLINE INDENT ui_item { ui_item } DEDENT ;
+ui_item        = IDENT "=" expr NEWLINE                        (* properti *)
+               | IDENT [ expr { "," expr } ] [ ":" ui_body ] [ NEWLINE ] ;
+ui_body        = ui_block | block ;                             (* widget anak atau handler *)
+
+(* ---------- pernyataan ---------- *)
+statement      = simple_stmt NEWLINE | compound_stmt ;
+
+simple_stmt    = show_stmt | assign_stmt | const_stmt | give_stmt
+               | require_stmt | ensure_stmt | "stop" | "skip" | run_stmt | expr ;
+
+show_stmt      = "show" expr ;
+assign_stmt    = target [ ":" type ] "=" expr ;
+target         = IDENT { "." IDENT | "[" expr "]" } ;
+const_stmt     = "const" IDENT [ ":" type ] "=" expr ;
+give_stmt      = "give" [ expr ] ;
+require_stmt   = "require" expr ;
+ensure_stmt    = "ensure" expr ;
+run_stmt       = "run" IDENT ;
+
+compound_stmt  = if_stmt | repeat_stmt | while_stmt | for_stmt | match_stmt | unsafe_stmt ;
+
+if_stmt        = "if" expr block
+                 { "otherwise" "if" expr block }
+                 [ "otherwise" block ]
+                 [ end_mark ] ;
+repeat_stmt    = "repeat" expr block [ end_mark ] ;
+while_stmt     = "while" expr block [ end_mark ] ;
+for_stmt       = "for" IDENT "in" expr block [ end_mark ] ;
+match_stmt     = "match" expr NEWLINE INDENT case_arm { case_arm } DEDENT [ end_mark ] ;
+case_arm       = "case" pattern block ;
+pattern        = "null" | literal | IDENT { "." IDENT } [ "(" pattern { "," pattern } ")" ] ;   (* Enum.Varian(...) harus dikualifikasi; "_" = abaikan *)
+unsafe_stmt    = "unsafe" block [ end_mark ] ;
+
+block          = NEWLINE INDENT statement { statement } DEDENT ;
+end_mark       = "end" NEWLINE ;      (* kolom sama dengan header; menutup seluruh pernyataan *)
+
+(* ---------- tipe ---------- *)
+type           = base_type [ "?" ] ;
+base_type      = "borrow" [ "mut" ] base_type
+               | IDENT [ "." IDENT ] [ "<" type { "," type } ">" ]      (* alias.Nama = tipe milik modul *)
+               | "(" type "," type { "," type } ")" ;
+
+(* ---------- ekspresi (prioritas rendah -> tinggi) ---------- *)
+expr           = coalesce ;
+coalesce       = or_expr { "??" or_expr } ;
+or_expr        = and_expr { "or" and_expr } ;
+and_expr       = not_expr { "and" not_expr } ;
+not_expr       = "not" not_expr | comparison ;
+comparison     = additive [ cmp_op additive ] ;        (* tidak asosiatif *)
+cmp_op         = "<" | "<=" | ">" | ">=" | "==" | "!=" ;
+additive       = multiplicative { ( "+" | "-" ) multiplicative } ;
+multiplicative = unary { ( "*" | "/" | "//" | "%" ) unary } ;
+unary          = "-" unary | "move" unary | "borrow" [ "mut" ] unary | postfix ;
+postfix        = primary { "." IDENT | "[" expr "]" | "(" [ arg_list ] ")" } ;
+arg_list       = arg { "," arg } ;
+arg            = [ IDENT ":" ] expr ;                  (* argumen bernama: Handle(id: 1) *)
+
+primary        = literal | IDENT | "(" expr ")" | tuple | array | brace_lit | sql_expr ;
+literal        = INT | FLOAT | STRING | "true" | "false" | "null" ;
+tuple          = "(" expr "," expr { "," expr } ")" ;
+array          = "[" [ expr { "," expr } ] "]" ;
+brace_lit      = "{" [ record_fields | map_entries ] "}" ;
+record_fields  = IDENT ":" expr { "," IDENT ":" expr } ;       (* record *)
+map_entries    = expr ":" expr { "," expr ":" expr } ;          (* Map; key bukan IDENT telanjang *)
+sql_expr       = "sql" IDENT ":" NEWLINE INDENT SQLTEXT DEDENT ;

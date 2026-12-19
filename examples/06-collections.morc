@@ -1,0 +1,13 @@
+
+users = ["Januar", "Alex", "Morgan"]
+
+for user in users
+    show "Pengguna: {user}"
+
+profile = {
+    name: "Januar",
+    age: 18,
+    active: true
+}
+
+show profile.name

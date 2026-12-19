@@ -1,0 +1,4 @@
+show "c dimuat"
+
+make v()
+    give 10

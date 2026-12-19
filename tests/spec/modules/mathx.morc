@@ -1,0 +1,16 @@
+PI = 3
+_rahasia = 42
+
+make square(x)
+    give x * x
+
+make cube(x)
+    give x * square(x)
+
+counter = 0
+
+make bump()
+    counter = counter + 1
+    give counter
+
+show "mathx dimuat"

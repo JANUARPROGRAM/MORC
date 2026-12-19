@@ -1,0 +1,8 @@
+import "modules/mathx.morc"
+
+show mathx.square(4)
+show mathx.cube(3)
+show mathx.PI
+show mathx.bump()
+show mathx.bump()
+show mathx.counter

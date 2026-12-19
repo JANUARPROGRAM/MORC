@@ -1,0 +1,9 @@
+state count = 0
+computed doubled = count * 2
+
+show count
+show doubled
+
+count = 10
+
+show doubled

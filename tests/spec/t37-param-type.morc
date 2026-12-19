@@ -1,0 +1,4 @@
+make area(w: Float) -> Float
+    give w
+
+show area("x")

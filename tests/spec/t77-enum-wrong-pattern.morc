@@ -1,0 +1,12 @@
+enum E
+    A
+
+enum F
+    X
+
+v = E.A
+match v
+    case F.X
+        show 1
+    case _
+        show 2

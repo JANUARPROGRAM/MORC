@@ -1,0 +1,7 @@
+make fact(n)
+    if n <= 1
+        give 1
+    give n * fact(n - 1)
+
+show fact(10)
+show fact(20)

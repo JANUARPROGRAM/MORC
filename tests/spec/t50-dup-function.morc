@@ -1,0 +1,5 @@
+make f()
+    give 1
+
+make f()
+    give 2

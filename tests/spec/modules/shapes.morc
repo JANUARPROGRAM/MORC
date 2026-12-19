@@ -1,0 +1,9 @@
+struct Point
+    x: Int
+    y: Int
+
+make origin() -> Point
+    give Point(x: 0, y: 0)
+
+make norm1(p: Point)
+    give p.x + p.y

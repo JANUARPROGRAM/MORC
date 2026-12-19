@@ -1,0 +1,11 @@
+database db = connect ":memory:"
+sql db:
+    CREATE TABLE t (a INTEGER, b REAL, c TEXT)
+x = null
+sql db:
+    INSERT INTO t VALUES (1, 2.5, :x)
+sql db:
+    INSERT INTO t VALUES (2, 3, 'hai')
+rows = sql db:
+    SELECT a, b, c FROM t ORDER BY a
+show rows

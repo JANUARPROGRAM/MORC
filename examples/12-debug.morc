@@ -1,0 +1,8 @@
+
+make calculate(value)
+    first = value * 10
+    second = first + 25
+
+    show second
+
+calculate(15)

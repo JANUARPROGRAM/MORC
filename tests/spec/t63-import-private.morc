@@ -1,0 +1,2 @@
+import "modules/mathx.morc"
+show mathx._rahasia

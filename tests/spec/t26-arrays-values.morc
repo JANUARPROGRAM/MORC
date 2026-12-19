@@ -1,0 +1,12 @@
+items = [10, 20, 30]
+push(items, 40)
+show len(items)
+show items[3]
+show items
+copy = items
+copy[0] = 99
+show items[0]
+show copy[0]
+name = "Januar"
+show len(name)
+show name + "!"

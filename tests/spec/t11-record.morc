@@ -1,0 +1,7 @@
+profile = {
+    name: "Januar",
+    age: 18
+}
+
+show profile.name
+show profile.age

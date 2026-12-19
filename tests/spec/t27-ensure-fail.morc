@@ -1,0 +1,5 @@
+make half(n)
+    ensure result * 2 == n
+    give n // 2 + 1
+
+show half(4)

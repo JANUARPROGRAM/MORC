@@ -1,0 +1,4 @@
+database db = connect ":memory:"
+make f()
+    transaction db:
+        give 1

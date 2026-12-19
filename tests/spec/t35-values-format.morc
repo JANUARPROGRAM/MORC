@@ -1,0 +1,16 @@
+p = {name: "Januar", age: 18, tags: ["a", "b"]}
+show p
+show p.name
+p.age = 19
+show p.age
+m = {"a": 1, "b": 2}
+m["c"] = 3
+show m
+show (1, "dua", 3.5)
+show 190.5
+show 0.1 + 0.2
+show 1e3
+show -7 // 2
+show -7 % 3
+show true and not false
+show null

@@ -1,0 +1,6 @@
+database db = connect ":memory:"
+r = sql db:
+    CREATE TABLE z (a INTEGER);
+    INSERT INTO z VALUES (5), (6);
+    SELECT a FROM z ORDER BY a
+show r

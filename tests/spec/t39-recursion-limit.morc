@@ -1,0 +1,4 @@
+make f(n)
+    give f(n + 1)
+
+show f(0)

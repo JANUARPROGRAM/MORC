@@ -1,0 +1,5 @@
+make divide(a, b)
+    require b != 0
+    give a / b
+
+show divide(1, 0)

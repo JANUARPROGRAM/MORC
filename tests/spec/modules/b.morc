@@ -1,0 +1,4 @@
+import "c.morc"
+
+make fb()
+    give c.v() + 2

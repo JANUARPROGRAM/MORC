@@ -1,0 +1,9 @@
+name = "Januar"
+age = 18
+height = 190.5
+active = true
+
+show "Nama: {name}"
+show "Umur: {age}"
+show "Tinggi: {height}"
+show "Aktif: {active}"

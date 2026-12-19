@@ -1,0 +1,11 @@
+import "modules/colors.morc" as k
+
+x: k.Color = k.Color.Rgb(1, 2, 3)
+show k.name(k.Color.Red)
+show k.name(x)
+show x
+match x
+    case k.Color.Rgb(r, _, _)
+        show "r={r}"
+    case _
+        show "bukan"

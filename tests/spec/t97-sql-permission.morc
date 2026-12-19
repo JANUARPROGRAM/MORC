@@ -1,0 +1,2 @@
+require security.strict
+database db = connect ":memory:"

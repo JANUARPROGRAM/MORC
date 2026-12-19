@@ -1,0 +1,10 @@
+database db = connect ":memory:"
+sql db:
+    CREATE TABLE t (name TEXT)
+evil = "x'); DROP TABLE t;--"
+sql db:
+    INSERT INTO t VALUES (:evil)
+rows = sql db:
+    SELECT name FROM t
+show rows[0].name
+show len(rows)

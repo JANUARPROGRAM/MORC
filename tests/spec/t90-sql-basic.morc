@@ -1,0 +1,26 @@
+database db = connect ":memory:"
+
+sql db:
+    CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, age INTEGER)
+
+name1 = "Januar"
+age1 = 18
+n = sql db:
+    INSERT INTO users (name, age) VALUES (:name1, :age1)
+show n
+
+sql db:
+    INSERT INTO users (name, age) VALUES ('Alex', 30)
+
+minimum_age = 20
+rows = sql db:
+    SELECT id, name, age FROM users WHERE age >= :minimum_age ORDER BY id
+show len(rows)
+for u in rows
+    show "{u.id}: {u.name} ({u.age})"
+
+all = sql db:
+    SELECT COUNT(*) AS total, AVG(age) AS rata FROM users
+show all[0].total
+show all[0].rata
+show db

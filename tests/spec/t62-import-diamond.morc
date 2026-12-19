@@ -1,0 +1,5 @@
+import "modules/a.morc"
+import "modules/b.morc"
+
+show a.fa()
+show b.fb()

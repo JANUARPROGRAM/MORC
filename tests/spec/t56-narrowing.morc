@@ -1,0 +1,10 @@
+x: Int? = 5
+if x != null
+    show x + 1
+otherwise
+    show "kosong"
+y: Int? = null
+if y == null
+    show "y kosong"
+otherwise
+    show y + 1
