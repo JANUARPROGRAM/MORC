@@ -47,7 +47,8 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(morc PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-# Front-end (lexer, parser, AST, diagnostik) + analisis semantik/tipe statis + interpreter pohon-AST dasar. Backend/VM belum ada.
+# Front-end, analisis semantik, interpreter AST, compiler bytecode,
+# module loader, dan virtual machine.
 enable_testing()
 add_test(NAME spec_front_end
     COMMAND sh ${CMAKE_SOURCE_DIR}/tests/run_spec.sh $<TARGET_FILE:morc>
