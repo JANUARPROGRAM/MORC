@@ -1,16 +1,16 @@
-MORC
+# MORC
 
-Modern Optimized Runtime Compiler
+### Modern Optimized Runtime Compiler
 
 A modern general-purpose programming language built for performance, safety, and cross-platform development.
 
-""License: MIT" (https://img.shields.io/badge/License-MIT-yellow.svg)" (LICENSE)
-""Version" (https://img.shields.io/badge/version-0.7.0-blue.svg)" (https://github.com/JANUARPROGRAM/MORC/releases)
-""GitHub Release" (https://img.shields.io/github/v/release/JANUARPROGRAM/MORC?include_prereleases)" (https://github.com/JANUARPROGRAM/MORC/releases)
-""GitHub Stars" (https://img.shields.io/github/stars/JANUARPROGRAM/MORC)" (https://github.com/JANUARPROGRAM/MORC/stargazers)
-""GitHub Issues" (https://img.shields.io/github/issues/JANUARPROGRAM/MORC)" (https://github.com/JANUARPROGRAM/MORC/issues)
-""Platform" (https://img.shields.io/badge/platform-Android%20%7C%20Linux%20%7C%20Windows%20%7C%20macOS-blue)" (README.md)
-""Built with" (https://img.shields.io/badge/built%20with-C11-informational)" (README.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.7.0-blue.svg)](https://github.com/JANUARPROGRAM/MORC/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/JANUARPROGRAM/MORC?include_prereleases)](https://github.com/JANUARPROGRAM/MORC/releases)
+[![GitHub Stars](https://img.shields.io/github/stars/JANUARPROGRAM/MORC)](https://github.com/JANUARPROGRAM/MORC/stargazers)
+[![GitHub Issues](https://img.shields.io/github/issues/JANUARPROGRAM/MORC)](https://github.com/JANUARPROGRAM/MORC/issues)
+[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Linux%20%7C%20Windows%20%7C%20macOS-blue)](README.md)
+[![Built with](https://img.shields.io/badge/built%20with-C11-informational)](README.md)
 **MORC** adalah bahasa pemrograman bersintaks bersih (berbasis indentasi) dengan tipe statis bertahap, `enum` + pattern matching,
 SQL bawaan, modul, dan executable mandiri. Compiler, VM, dan pustaka runtime-nya ditulis dalam C11 tanpa dependensi eksternal.
 
