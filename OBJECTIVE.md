@@ -530,5 +530,26 @@ Pengembangan harus dilakukan melalui tahapan rekayasa yang dapat diverifikasi, d
 MORC — Modern Optimized Runtime Compiler
 
 Bahasa pemrograman yang dibangun dengan mengutamakan kesederhanaan, performa, fleksibilitas, dan keamanan.
+# MORC — Project Objective
 
+> Project vision and long-term engineering objectives.
+
+## Current Development Status
+
+- Current version: v0.7.0
+- Development stage: Beta
+- Current implementation: See README.md and CHANGELOG.md
+- Planned features: See ROADMAP.md
+
+## Implementation Policy
+
+Every feature must be classified as:
+
+- Implemented — available and tested.
+- In Progress — currently being developed.
+- Planned — design or implementation has not been completed.
+- Experimental — available but not yet stable.
+
+A feature must not be described as implemented
+without corresponding code and tests.
 INI SEMUA MASIH TAHAP BETA BELOM SELURUHNYA SELESAI
