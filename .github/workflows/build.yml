@@ -163,7 +163,7 @@ jobs:
             echo '```powershell'
             echo "irm https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/install.ps1 | iex"
             echo '```'
-            echo "Semua binary lulus suite uji dan hardening di OS masing-masing (ARM64 native), serta pemeriksaan ASan/UBSan dan fuzzing."
+            echo "Pengujian: Linux x86-64 dan ARM64 menjalankan spec serta hardening; Windows menjalankan spec serta hardening; macOS ARM64 menjalankan spec serta hardening; macOS x86-64 menjalankan spec melalui Rosetta. ASan/UBSan dan fuzzing dijalankan pada job Linux terpisah."
             echo "Verifikasi unduhan dengan \`SHA256SUMS\`."
           } > notes.md
       - env:
