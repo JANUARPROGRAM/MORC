@@ -349,4 +349,6 @@ MORC mengambil kekuatan andalan C, C++, Rust, JavaScript, Python, Go, Java, Kotl
 Fitur dianggap selesai bila ada spesifikasi, implementasi, test di `tests/spec/`, dokumentasi, dan batasan yang jelas.
 Sebelum mengirim perubahan: `sh build.sh test` dan `sh tests/run_hardening.sh build/morc`.
 
-[Indeks dokumentasi](docs/README.md)
+[Indeks dokumentasi](docs/README.md) 
+- [Tujuan Proyek (OBJECTIVE.md)](OBJECTIVE.md)
+- [Lisensi MIT (LICENSE)](LICENSE
