@@ -31,14 +31,15 @@ static void trace_val(FILE *tr, const Val *v) {
     free(sb.p);
 }
 
-static int vm_exec(const Module *m, MorcDiagList *dl, FILE *out, FILE *trace_file);
+static int vm_exec(const Module *m, MorcDiagList *dl, FILE *out, FILE *trace_file, unsigned long long max_steps);
 
 int vm_run_ex(const Module *m, MorcDiagList *dl, FILE *out, const VmOptions *opt) {
-    return vm_exec(m, dl, out, opt ? opt->trace : NULL);
+    return vm_exec(m, dl, out, opt ? opt->trace : NULL, opt ? opt->max_steps : 0);
 }
 
-static int vm_exec(const Module *m, MorcDiagList *dl, FILE *out, FILE *trace_file) {
+static int vm_exec(const Module *m, MorcDiagList *dl, FILE *out, FILE *trace_file, unsigned long long max_steps) {
     FILE *volatile tr = trace_file;
+    volatile unsigned long long steps = 0;
     volatile size_t tseq = 0;
     MorcArena ar = {0};
     I it;
@@ -158,6 +159,10 @@ static int vm_exec(const Module *m, MorcDiagList *dl, FILE *out, FILE *trace_fil
 
     for (;;) {
         const Ins *in = ip++;
+        if (max_steps && ++steps > max_steps) {
+            loc.line = in->line; loc.col = in->col; loc.file = in->file;
+            rt_fail(&it, &loc, "MORC-R003", "batas langkah eksekusi (%llu instruksi) terlampaui (--max-steps)", max_steps);
+        }
         loc.line = ploc.line = in->line;
         loc.col = ploc.col = in->col;
         loc.file = ploc.file = iloc.file = in->file;

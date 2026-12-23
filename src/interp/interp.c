@@ -1,4 +1,5 @@
 #include "morc/interp.h"
+#include "morc/limits.h"
 #include "morc/rt.h"
 #include "morc/util.h"
 #include <errno.h>
@@ -6,6 +7,7 @@
 #include <math.h>
 #include <setjmp.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -103,8 +105,9 @@ const char *tname(const Val *v) {
 /* ---------- format tampilan ---------- */
 
 void sb_add(SB *b, const char *s, size_t n) {
+    if (n > SIZE_MAX / 4 || b->n > SIZE_MAX / 4) { fputs("morc: string terlalu besar\n", stderr); exit(2); }
     if (b->n + n + 1 > b->cap) {
-        b->cap = (b->n + n + 1) * 2;
+        b->cap = morc_grow_cap(b->cap, b->n + n + 1, 64);
         b->p = morc_xrealloc(b->p, b->cap);
     }
     memcpy(b->p + b->n, s, n);
@@ -698,7 +701,9 @@ Val *builtin(I *it, const Node *call, const char *name, Args *a, int *found) {
         need_args(it, call, a, 2, "range");
         if (a->v[0]->t != V_INT || a->v[1]->t != V_INT) rt_fail(it, call, "MORC-T001", "range() butuh dua Int");
         long long lo = a->v[0]->i, hi = a->v[1]->i;
-        if (hi - lo > 10000000) rt_fail(it, call, "MORC-R003", "range() terlalu besar (maks 10.000.000 elemen)");
+        size_t maxr = morc_env_limit("MORC_MAX_RANGE", MORC_DEFAULT_MAX_RANGE);
+        if (hi > lo && (unsigned long long)hi - (unsigned long long)lo > (unsigned long long)maxr)
+            rt_fail(it, call, "MORC-R003", "range() terlalu besar (maks %zu elemen; ubah dengan MORC_MAX_RANGE)", maxr);
         Val *arr = nv(it, V_ARR);
         for (long long x = lo; x < hi; x++) seq_push(it, arr, mk_int(it, x));
         return arr;

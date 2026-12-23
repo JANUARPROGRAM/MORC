@@ -1,5 +1,6 @@
 #define _XOPEN_SOURCE 700
 #include "morc/imports.h"
+#include "morc/limits.h"
 #include "morc/lexer.h"
 #include "morc/parser.h"
 #include "morc/util.h"
@@ -51,6 +52,7 @@ typedef struct {
     size_t nmods;
     Mod **order; /* post-order, tidak termasuk berkas utama */
     size_t norder;
+    size_t total_bytes, total_limit, file_limit;
     int errors;
 } L;
 
@@ -73,7 +75,7 @@ static void names_add(Names *s, const char *n) {
     if (names_has(s, n)) return;
     if (s->n == s->cap) {
         s->cap = s->cap ? s->cap * 2 : 8;
-        s->v = morc_xrealloc(s->v, s->cap * sizeof *s->v);
+        s->v = morc_xrealloc_array(s->v, s->cap, sizeof *s->v);
     }
     s->v[s->n++] = n;
 }
@@ -104,7 +106,7 @@ static const char *mangle(Rn *r, const char *name) { return mangle_with(r, r->m-
 static void push_scope(Rn *r) {
     if (r->nscopes == r->cscopes) {
         r->cscopes = r->cscopes ? r->cscopes * 2 : 8;
-        r->scopes = morc_xrealloc(r->scopes, r->cscopes * sizeof *r->scopes);
+        r->scopes = morc_xrealloc_array(r->scopes, r->cscopes, sizeof *r->scopes);
     }
     memset(&r->scopes[r->nscopes++], 0, sizeof(Names));
 }
@@ -373,27 +375,24 @@ static char *sanitize_stem(const char *path) {
     return s;
 }
 
-static char *read_file(const char *path, size_t *len) {
-    FILE *f = fopen(path, "rb");
-    if (!f) return NULL;
-    size_t cap = 4096, n = 0, r;
-    char *buf = morc_xmalloc(cap);
-    while ((r = fread(buf + n, 1, cap - n - 1, f)) > 0) {
-        n += r;
-        if (n + 1 >= cap) { cap *= 2; buf = morc_xrealloc(buf, cap); }
-    }
-    fclose(f);
-    buf[n] = '\0';
-    *len = n;
-    return buf;
-}
-
 static int process(L *l, Mod *m, const char *dir, int depth);
 
 static Mod *load_new(L *l, const Node *imp, const char *shown, const char *real, int depth) {
     size_t len = 0;
-    char *raw = read_file(shown, &len);
-    if (!raw) { err(l, imp, "MORC-S012", "modul '%s' tidak dapat dibuka", shown); return NULL; }
+    int rerr = 0;
+    char *raw = (char *)morc_read_file_limited(shown, l->file_limit, &len, &rerr);
+    if (!raw) {
+        if (rerr == 2) err(l, imp, "MORC-S012", "modul '%s' melebihi batas ukuran %zu byte (MORC_MAX_SOURCE)", shown, l->file_limit);
+        else if (rerr == 3) err(l, imp, "MORC-S012", "kehabisan memori saat membaca modul '%s'", shown);
+        else err(l, imp, "MORC-S012", "modul '%s' tidak dapat dibuka", shown);
+        return NULL;
+    }
+    if (len > l->total_limit - l->total_bytes) {
+        free(raw);
+        err(l, imp, "MORC-S012", "total ukuran modul yang diimpor melebihi batas %zu byte (MORC_MAX_IMPORT_TOTAL)", l->total_limit);
+        return NULL;
+    }
+    l->total_bytes += len;
     const char *body = raw;
     if (len >= 3 && (unsigned char)raw[0] == 0xEF && (unsigned char)raw[1] == 0xBB && (unsigned char)raw[2] == 0xBF) { body += 3; len -= 3; }
     Mod *m = morc_xmalloc(sizeof *m);
@@ -460,6 +459,11 @@ static int process(L *l, Mod *m, const char *dir, int depth) {
         if (!has_suffix(shown, ".morc")) strncat(shown, ".morc", sizeof shown - strlen(shown) - 1);
         char real[PATH_MAX];
         if (!portable_realpath(shown, real)) { err(l, k, "MORC-S012", "modul '%s' tidak ditemukan", shown); ok = 0; continue; }
+        if (!has_suffix(real, ".morc")) { /* symlink ke berkas lain (mis. /dev/zero) tidak boleh dibaca sebagai modul */
+            err(l, k, "MORC-S012", "modul '%s' menunjuk ke '%s', bukan berkas .morc", shown, real);
+            ok = 0;
+            continue;
+        }
         Mod *dep = NULL;
         for (size_t j = 0; j < l->nmods; j++) if (!strcmp(l->mods[j]->real, real)) dep = l->mods[j];
         if (dep) {
@@ -475,7 +479,7 @@ static int process(L *l, Mod *m, const char *dir, int depth) {
         if (dup) { err(l, k, "MORC-S012", "alias '%s' dipakai lebih dari sekali", alias); ok = 0; continue; }
         if (m->nalias == m->calias) {
             m->calias = m->calias ? m->calias * 2 : 4;
-            m->aliases = morc_xrealloc(m->aliases, m->calias * sizeof *m->aliases);
+            m->aliases = morc_xrealloc_array(m->aliases, m->calias, sizeof *m->aliases);
         }
         m->aliases[m->nalias].alias = k->text ? k->text : arena_strdup(l->ar, alias);
         m->aliases[m->nalias++].mod = dep;
@@ -494,6 +498,8 @@ Node *resolve_imports(Node *main_prog, const char *main_path, MorcDiagList *dl, 
     memset(&l, 0, sizeof l);
     l.dl = dl;
     l.ar = ar;
+    l.total_limit = morc_env_limit("MORC_MAX_IMPORT_TOTAL", MORC_DEFAULT_MAX_IMPORT_TOTAL);
+    l.file_limit = morc_env_limit("MORC_MAX_SOURCE", MORC_DEFAULT_MAX_SOURCE);
     l.mods = morc_xmalloc((MAX_MODULES + 1) * sizeof *l.mods);
     l.order = morc_xmalloc((MAX_MODULES + 1) * sizeof *l.order);
 

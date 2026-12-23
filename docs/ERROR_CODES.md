@@ -37,6 +37,7 @@ Format: `MORC-<kategori><nnn>`. Severity default: `error`, kecuali tertulis lain
 | MORC-S012 | modul tidak dapat dimuat (tidak ditemukan, alias ganda, path bukan string literal, terlalu dalam) | periksa path (relatif terhadap berkas pengimpor) |
 | MORC-S013 | direktif keamanan di modul yang diimpor | pindahkan ke berkas utama |
 | MORC-S014 | `give`/`stop`/`skip` keluar dari blok `transaction` | selesaikan blok sampai akhir agar transaksi di-commit |
+| MORC-S015 | widget/properti UI tidak dikenal atau salah tempat | gunakan widget: column, row, text, heading, button, input, checkbox, spacer, divider |
 | MORC-S009 | assignment ke `const` | gunakan variabel biasa |
 | MORC-S007 | assignment langsung ke `computed` | ubah `state` sumbernya |
 | MORC-S008 | siklus dependensi `computed` | pecah siklus |
@@ -59,6 +60,7 @@ Format: `MORC-<kategori><nnn>`. Severity default: `error`, kecuali tertulis lain
 | MORC-D001 | kesalahan sintaks/eksekusi SQL | periksa query |
 | MORC-D002 | parameter `:nama` tidak terikat | deklarasikan variabel |
 | MORC-D003 | tabel/kolom tidak ada di skema (**belum dihasilkan**: validasi skema statis belum ada; galat SQLite saat jalan memakai D001) | periksa skema |
+| MORC-D005 | hasil query melebihi batas baris/byte (`MORC_MAX_DB_ROWS`, `MORC_MAX_DB_BYTES`) | persempit dengan `WHERE`/`LIMIT` |
 | MORC-D004 | koneksi database gagal | periksa URI dan izin |
 | MORC-C001 | prasyarat (`require`) gagal (runtime) | perbaiki argumen pemanggil |
 | MORC-C002 | pascasyarat (`ensure`) gagal (runtime) | perbaiki implementasi fungsi |
@@ -67,6 +69,7 @@ Format: `MORC-<kategori><nnn>`. Severity default: `error`, kecuali tertulis lain
 | MORC-R003 | batas sumber daya terlampaui | naikkan batas atau kurangi pemakaian |
 | MORC-R005 | fitur bahasa belum diimplementasikan pada runtime ini | lihat docs/ROADMAP.md |
 | MORC-R006 | kesalahan I/O (mis. file tidak bisa dibaca) | periksa jalur dan izin |
+| MORC-R007 | tampilan UI mengubah state (hanya handler `button` yang boleh mengubah state) | pindahkan perubahan state ke badan `button` |
 | MORC-R004 | overflow `Int` | gunakan rentang lebih kecil |
 
 Lokasi untuk kode runtime (`C`, `R`) adalah baris pernyataan yang gagal (untuk `C001`: baris `require` itu sendiri).

@@ -1,5 +1,7 @@
+#include "morc/limits.h"
 #include "morc/rt.h"
 #include "morc/util.h"
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -24,6 +26,10 @@ Val *db_open(I *it, const Node *at, Val *path) {
         snprintf(msg, sizeof msg, "%s", db ? sqlite3_errmsg(db) : sqlite3_errstr(rc));
         if (db) sqlite3_close(db);
         rt_fail(it, at, "MORC-D004", "tidak dapat membuka database '%s': %s", path->s, msg);
+    }
+    {
+        size_t mb = morc_env_limit("MORC_MAX_DB_BYTES", MORC_DEFAULT_MAX_DB_BYTES);
+        sqlite3_limit(db, SQLITE_LIMIT_LENGTH, mb > (size_t)INT_MAX ? INT_MAX : (int)mb); /* nilai tunggal terlalu besar -> galat SQLite */
     }
     sqlite3_busy_timeout(db, 3000);
     sqlite3_exec(db, "PRAGMA foreign_keys=ON", NULL, NULL, NULL);
@@ -98,7 +104,25 @@ Val *db_exec(I *it, const Node *at, Val *dbv, const char *sql, const char **pnam
         int ncol = sqlite3_column_count(st);
         if (ncol > 0) {
             Val *rows = nv(it, V_ARR);
+            const size_t max_rows = morc_env_limit("MORC_MAX_DB_ROWS", MORC_DEFAULT_MAX_DB_ROWS);
+            const size_t max_bytes = morc_env_limit("MORC_MAX_DB_BYTES", MORC_DEFAULT_MAX_DB_BYTES);
+            size_t nrows = 0, used = 0;
             while ((rc = sqlite3_step(st)) == SQLITE_ROW) {
+                if (nrows >= max_rows)
+                    SQL_FAIL("MORC-D005", "hasil query melebihi batas %zu baris (persempit dengan WHERE/LIMIT; atur MORC_MAX_DB_ROWS)", max_rows);
+                size_t row_bytes = sizeof(Val) + (size_t)ncol * (2 * sizeof(Val) + 3 * sizeof(void *));
+                for (int i = 0; i < ncol; i++) {
+                    int ty = sqlite3_column_type(st, i);
+                    if (ty == SQLITE_TEXT || ty == SQLITE_BLOB) {
+                        size_t nb = (size_t)sqlite3_column_bytes(st, i);
+                        if (nb > max_bytes - (row_bytes < max_bytes ? row_bytes : max_bytes)) row_bytes = max_bytes; /* jenuh: pasti melebihi */
+                        else row_bytes += nb;
+                    }
+                }
+                if (row_bytes > max_bytes || used > max_bytes - row_bytes)
+                    SQL_FAIL("MORC-D005", "hasil query melebihi batas %zu byte (persempit dengan WHERE/LIMIT; atur MORC_MAX_DB_BYTES)", max_bytes);
+                used += row_bytes;
+                nrows++;
                 Val *rec = nv(it, V_REC);
                 for (int i = 0; i < ncol; i++) {
                     const char *cn = sqlite3_column_name(st, i);

@@ -13,6 +13,7 @@
 #include "morc/diag.h"
 #include "morc/imports.h"
 #include "morc/interp.h"
+#include "morc/limits.h"
 #include "morc/lexer.h"
 #include "morc/parser.h"
 #include "morc/sema.h"
@@ -23,30 +24,30 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#define MORC_VERSION "0.7.0"
+#define MORC_VERSION "0.7.1"
 #define EXE_MAGIC "MORCEXE1"
 #define EXE_TRAILER 16
 
 typedef struct {
     int debug, interp, bytecode_only;
+    unsigned long long max_steps;
     const char *out_path;
 } Opts;
 
 /* ---------- berkas ---------- */
 
-static unsigned char *read_all(const char *path, size_t *len) {
-    FILE *f = fopen(path, "rb");
-    if (!f) return NULL;
-    size_t cap = 4096, n = 0, r;
-    unsigned char *buf = morc_xmalloc(cap);
-    while ((r = fread(buf + n, 1, cap - n - 1, f)) > 0) {
-        n += r;
-        if (n + 1 >= cap) { cap *= 2; buf = morc_xrealloc(buf, cap); }
+/* Membaca berkas dengan batas ukuran. `envname` = variabel lingkungan yang dapat mengubah batas (untuk pesan). */
+static unsigned char *read_all(const char *path, size_t *len, size_t max, const char *envname, int quiet) {
+    int err = 0;
+    unsigned char *b = morc_read_file_limited(path, max, len, &err);
+    if (b || quiet) return b;
+    switch (err) {
+    case 1: fprintf(stderr, "morc: tidak dapat membuka '%s'\n", path); break;
+    case 2: fprintf(stderr, "morc: '%s' melebihi batas ukuran %zu byte (ubah dengan %s)\n", path, max, envname); break;
+    case 3: fprintf(stderr, "morc: kehabisan memori saat membaca '%s'\n", path); break;
+    default: fprintf(stderr, "morc: galat saat membaca '%s'\n", path); break;
     }
-    fclose(f);
-    buf[n] = '\0';
-    *len = n;
-    return buf;
+    return NULL;
 }
 
 static int has_suffix(const char *s, const char *suf) {
@@ -73,7 +74,7 @@ static int own_path(char *path, size_t n) {
 static int own_path_read(unsigned char **buf, size_t *len) {
     char path[4096];
     if (!own_path(path, sizeof path)) return 0;
-    *buf = read_all(path, len);
+    *buf = read_all(path, len, morc_env_limit("MORC_MAX_BYTECODE", MORC_DEFAULT_MAX_BYTECODE) + ((size_t)16u << 20), "MORC_MAX_BYTECODE", 1);
     return *buf != NULL;
 }
 
@@ -132,7 +133,7 @@ static int run_module(const Module *m, const Opts *o) {
     MorcDiagList dl;
     diag_init(&dl, m->nfiles ? m->file_names[0] : "<bytecode>", m->nfiles ? m->file_texts[0] : NULL, m->nfiles ? m->file_lens[0] : 0);
     for (size_t i = 1; i < m->nfiles; i++) diag_add_file(&dl, m->file_names[i], m->file_texts[i], m->file_lens[i]);
-    VmOptions vo = {o->debug ? stderr : NULL};
+    VmOptions vo = {o->debug ? stderr : NULL, o->max_steps};
     int rc = vm_run_ex(m, &dl, stdout, &vo);
     if (diag_error_count(&dl)) {
         fflush(stdout);
@@ -190,8 +191,8 @@ static void print_tokens(const TokenVec *tv) {
 static int frontend(const char *path, Front *f, int mode) {
     memset(f, 0, sizeof *f);
     size_t len = 0;
-    f->raw = read_all(path, &len);
-    if (!f->raw) { fprintf(stderr, "morc: tidak dapat membuka '%s'\n", path); return 2; }
+    f->raw = read_all(path, &len, morc_env_limit("MORC_MAX_SOURCE", MORC_DEFAULT_MAX_SOURCE), "MORC_MAX_SOURCE", 0);
+    if (!f->raw) return 2;
     f->body = (const char *)f->raw;
     f->blen = len;
     if (len >= 3 && f->raw[0] == 0xEF && f->raw[1] == 0xBB && f->raw[2] == 0xBF) { f->body += 3; f->blen -= 3; }
@@ -229,6 +230,7 @@ static void usage(FILE *o) {
           "Opsi:\n"
           "  -d, --debug     jejak eksekusi: call, var.assign, branch, loop, show\n"
           "      --interp    pakai interpreter pohon-AST (referensi) alih-alih VM\n"
+          "      --max-steps N  hentikan program setelah N instruksi VM (cegah loop tak hingga)\n"
           "  -o <berkas>     nama keluaran untuk build\n"
           "  -c, --bytecode  build menghasilkan .morcb, bukan executable\n"
           "  -v, --version   versi        -h, --help   bantuan\n"
@@ -293,6 +295,12 @@ int main(int argc, char **argv) {
         if (!strcmp(a, "-h") || !strcmp(a, "--help")) { usage(stdout); return 0; }
         if (!strcmp(a, "-d") || !strcmp(a, "--debug")) o.debug = 1;
         else if (!strcmp(a, "--interp")) o.interp = 1;
+        else if (!strcmp(a, "--max-steps")) {
+            if (i + 1 >= argc) { fprintf(stderr, "morc: --max-steps butuh angka\n"); return 2; }
+            char *end;
+            o.max_steps = strtoull(argv[++i], &end, 10);
+            if (*end || o.max_steps == 0) { fprintf(stderr, "morc: --max-steps butuh bilangan bulat > 0\n"); return 2; }
+        }
         else if (!strcmp(a, "-c") || !strcmp(a, "--bytecode")) o.bytecode_only = 1;
         else if (!strcmp(a, "-o")) {
             if (i + 1 >= argc) { fprintf(stderr, "morc: -o butuh nama berkas\n"); return 2; }
@@ -314,8 +322,8 @@ int main(int argc, char **argv) {
     /* .morcb: hanya run / dis */
     if (is_bc || ((!strcmp(cmd, "run") || !strcmp(cmd, "dis")) && !has_suffix(file, ".morc") && 0)) {
         size_t len;
-        unsigned char *buf = read_all(file, &len);
-        if (!buf) { fprintf(stderr, "morc: tidak dapat membuka '%s'\n", file); return 2; }
+        unsigned char *buf = read_all(file, &len, morc_env_limit("MORC_MAX_BYTECODE", MORC_DEFAULT_MAX_BYTECODE), "MORC_MAX_BYTECODE", 0);
+        if (!buf) return 2;
         char err[200];
         Module *m = module_read(buf, len, err, sizeof err);
         free(buf);

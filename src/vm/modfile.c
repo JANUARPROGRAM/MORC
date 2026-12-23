@@ -11,8 +11,9 @@
 typedef struct { unsigned char *p; size_t n, cap; } WB;
 
 static void wb_put(WB *w, const void *d, size_t n) {
+    if (n > SIZE_MAX / 4 || w->n > SIZE_MAX / 4) { fputs("morc: bytecode terlalu besar\n", stderr); exit(2); }
     if (w->n + n > w->cap) {
-        w->cap = (w->n + n) * 2 + 64;
+        w->cap = morc_grow_cap(w->cap, w->n + n, 256);
         w->p = morc_xrealloc(w->p, w->cap);
     }
     if (n) memcpy(w->p + w->n, d, n);
@@ -170,61 +171,87 @@ static int validate_indices(const Module *m, char *err, size_t en) {
             const Ins *in = &f->code[k];
             if (in->op < 0 || in->op >= OP__COUNT) BAD("fungsi '%s': opcode %d tidak dikenal", f->name, in->op);
             if (in->file < 0 || (size_t)in->file >= m->nfiles) BAD("fungsi '%s': indeks berkas sumber tidak valid", f->name);
-            int cst = -1, jmp = -1, typ = -1, slot = -1, glob = 0;
+            /* Penanda eksplisit (bukan nilai -1) agar operan -1 tidak lolos pemeriksaan; semua perbandingan batas
+               memakai bentuk tanpa penjumlahan yang dapat overflow. */
+            int has_cst = 0, has_jmp = 0, has_slot = 0, glob = 0, typ = -1;
+            long long cst = 0, jmp = 0, slot = 0;
             switch (in->op) {
-            case OP_CONST: case OP_MEMBER: case OP_SETMEMBER: cst = in->a; break;
-            case OP_FAIL: if (in->a < 0 || (size_t)in->a >= m->nconsts || m->consts[in->a].kind != 2) BAD("FAIL: konstanta kode tidak valid"); cst = in->b; break;
-            case OP_CONTRACT: if (in->a == 1) cst = in->b; break;
-            case OP_JMP: case OP_JF: case OP_JF_KEEP: case OP_JT_KEEP: case OP_JNN: jmp = in->a; break;
-            case OP_REPEAT_NEXT: case OP_FOR_NEXT: jmp = in->b; break;
-            case OP_DECL: case OP_STORE: typ = in->c; slot = in->a; glob = in->b; break;
-            case OP_DECLU: slot = in->a; glob = in->b; break;
-            case OP_LOAD: case OP_MOVE: slot = in->a; glob = in->b; break;
+            case OP_CONST: case OP_MEMBER: case OP_SETMEMBER: has_cst = 1; cst = in->a; break;
+            case OP_FAIL:
+                if (in->a < 0 || (size_t)in->a >= m->nconsts || m->consts[in->a].kind != 2) BAD("FAIL: konstanta kode tidak valid");
+                has_cst = 1;
+                cst = in->b;
+                break;
+            case OP_CONTRACT:
+                if (in->a != 0 && in->a != 1) BAD("CONTRACT: jenis tidak valid");
+                if (in->a == 1) { has_cst = 1; cst = in->b; }
+                break;
+            case OP_JMP: case OP_JF_KEEP: case OP_JT_KEEP: case OP_JNN: has_jmp = 1; jmp = in->a; break;
+            case OP_JF:
+                if (in->b < 0 || in->b > 4) BAD("JF: jenis pemeriksaan tidak valid");
+                has_jmp = 1;
+                jmp = in->a;
+                break;
+            case OP_REPEAT_NEXT:
+                if (in->a < 0 || in->a > f->nlocals - 2) BAD("REPEAT_NEXT: slot tidak valid");
+                has_jmp = 1;
+                jmp = in->b;
+                break;
+            case OP_FOR_NEXT:
+                if (in->a < 0 || in->a > f->nlocals - 3 || in->c < 0 || in->c >= f->nlocals) BAD("FOR_NEXT: slot tidak valid");
+                has_jmp = 1;
+                jmp = in->b;
+                break;
+            case OP_DECL: case OP_STORE: typ = in->c; has_slot = 1; slot = in->a; glob = in->b != 0; break;
+            case OP_DECLU: has_slot = 1; slot = in->a; glob = in->b != 0; break;
+            case OP_LOAD: case OP_MOVE: has_slot = 1; slot = in->a; glob = in->b != 0; break;
             case OP_CHKRET: if (in->c < 0 || (size_t)in->c >= m->ntypes) BAD("CHKRET: tipe tidak valid"); break;
             case OP_BIN: if (in->a < 0 || in->a > 11) BAD("BIN: operator tidak valid"); break;
             case OP_CHKBOOL: if (in->a < 0 || in->a > 4) BAD("CHKBOOL: jenis tidak valid"); break;
             case OP_CALL: {
                 if (in->a < 1 || (size_t)in->a >= m->nfuncs) BAD("CALL: fungsi tidak valid");
                 if (in->b != m->funcs[in->a].nparams) BAD("CALL: jumlah argumen tidak cocok");
-                if (in->c >= (int)m->nperms || in->c < -1) BAD("CALL: tabel permutasi tidak valid");
+                if (in->c < -1 || (in->c >= 0 && (size_t)in->c >= m->nperms)) BAD("CALL: tabel permutasi tidak valid");
                 if (in->c >= 0 && m->perm_len[in->c] != in->b) BAD("CALL: panjang permutasi tidak cocok");
                 break;
             }
             case OP_CONSTRUCT:
                 if (in->a < 0 || (size_t)in->a >= m->nstructs) BAD("CONSTRUCT: struct tidak valid");
-                if (in->c >= (int)m->nperms || in->c < -1) BAD("CONSTRUCT: tabel permutasi tidak valid");
+                if (in->c < -1 || (in->c >= 0 && (size_t)in->c >= m->nperms)) BAD("CONSTRUCT: tabel permutasi tidak valid");
                 if (in->b != m->structs[in->a].nfields) BAD("CONSTRUCT: jumlah argumen tidak cocok");
                 break;
             case OP_CALLB: if (in->a < 0 || in->a > 5 || in->b < 0 || in->b > 64) BAD("CALLB: tidak valid"); break;
-            case OP_ARRAY: case OP_TUPLE: case OP_RECORD: case OP_MAP: case OP_CONCAT: if (in->a < 0 || in->a > 100000) BAD("operan jumlah tidak valid"); break;
-            case OP_REPEAT_INIT: if (in->a < 0 || in->a + 1 >= f->nlocals) BAD("REPEAT: slot tidak valid"); break;
-            case OP_FOR_INIT: if (in->a < 0 || in->a + 2 >= f->nlocals) BAD("FOR: slot tidak valid"); break;
+            case OP_ARRAY: case OP_TUPLE: case OP_RECORD: case OP_MAP: case OP_CONCAT:
+                if (in->a < 0 || in->a > 100000) BAD("operan jumlah tidak valid");
+                break;
+            case OP_REPEAT_INIT: if (in->a < 0 || in->a > f->nlocals - 2) BAD("REPEAT: slot tidak valid"); break;
+            case OP_FOR_INIT: if (in->a < 0 || in->a > f->nlocals - 3) BAD("FOR: slot tidak valid"); break;
             case OP_BIND: if (in->a < 0 || in->a >= f->nlocals) BAD("BIND: slot tidak valid"); break;
             case OP_ENUMNEW: case OP_ISVARIANT:
                 if (in->a < 0 || (size_t)in->a >= m->nenums || in->b < 0 || in->b >= m->enums[in->a].nvariants) BAD("%s: enum/varian tidak valid", op_name(in->op));
                 if (in->op == OP_ENUMNEW && in->c != m->enums[in->a].variants[in->b].nfields) BAD("ENUMNEW: jumlah argumen tidak cocok dengan varian");
                 break;
             case OP_PAYLOAD: if (in->a < 0 || in->a > 4096) BAD("PAYLOAD: indeks tidak valid"); break;
-            case OP_SQL: cst = in->a; if (in->b < 0 || in->b > 64) BAD("SQL: jumlah parameter tidak valid"); break;
+            case OP_SQL:
+                has_cst = 1;
+                cst = in->a;
+                if (in->b < 0 || in->b > 64) BAD("SQL: jumlah parameter tidak valid");
+                break;
             case OP_DBTX: if (in->a != 0 && in->a != 1) BAD("DBTX: operasi tidak valid"); break;
             default: break;
             }
-            if (in->op == OP_FOR_NEXT && (in->a < 0 || in->a + 2 >= f->nlocals || in->c < 0 || in->c >= f->nlocals)) BAD("FOR_NEXT: slot tidak valid");
-            if (in->op == OP_REPEAT_NEXT && (in->a < 0 || in->a + 1 >= f->nlocals)) BAD("REPEAT_NEXT: slot tidak valid");
-            if (cst >= 0 && (size_t)cst >= m->nconsts) BAD("fungsi '%s': indeks konstanta di luar batas", f->name);
-            if (cst >= 0 && in->op != OP_CONST && m->consts[cst].kind != 2) BAD("fungsi '%s': operan %s harus konstanta string", f->name, op_name(in->op));
-            if (in->op == OP_JF && (in->b < 0 || in->b > 4)) BAD("JF: jenis pemeriksaan tidak valid");
-            if (in->op == OP_CONTRACT && in->a != 0 && in->a != 1) BAD("CONTRACT: jenis tidak valid");
+            if (has_cst) {
+                if (cst < 0 || (unsigned long long)cst >= m->nconsts) BAD("fungsi '%s': indeks konstanta di luar batas", f->name);
+                if (in->op != OP_CONST && m->consts[cst].kind != 2) BAD("fungsi '%s': operan %s harus konstanta string", f->name, op_name(in->op));
+            }
+            if (has_jmp && (jmp < 0 || (unsigned long long)jmp >= f->ncode)) BAD("fungsi '%s': lompatan di luar kode", f->name);
+            if (typ < -1 || (typ >= 0 && (size_t)typ >= m->ntypes)) BAD("indeks tipe di luar batas");
+            if (has_slot) {
+                if (slot < 0) BAD("slot negatif");
+                if (glob ? (unsigned long long)slot >= m->nglobals : slot >= f->nlocals) BAD("fungsi '%s': slot variabel di luar batas", f->name);
+            }
             if (in->op == OP_RET && fi == 0) BAD("RET tidak boleh ada di <main>");
             if (in->op == OP_HALT && fi != 0) BAD("HALT hanya boleh ada di <main>");
-            if (cst < -1) BAD("indeks konstanta negatif");
-            if (jmp >= 0 && (size_t)jmp >= f->ncode) BAD("fungsi '%s': lompatan di luar kode", f->name);
-            if (jmp < -1) BAD("lompatan negatif");
-            if (typ >= (int)m->ntypes) BAD("indeks tipe di luar batas");
-            if (slot >= 0 || in->op == OP_LOAD || in->op == OP_MOVE || in->op == OP_DECL || in->op == OP_DECLU || in->op == OP_STORE) {
-                if (slot < 0) BAD("slot negatif");
-                if (glob ? (size_t)slot >= m->nglobals : slot >= f->nlocals) BAD("fungsi '%s': slot variabel di luar batas", f->name);
-            }
         }
     }
     for (size_t i = 0; i < m->nperms; i++)

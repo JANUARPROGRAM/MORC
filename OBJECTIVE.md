@@ -1,321 +1,217 @@
-MORC — TUJUAN DAN VISI PROYEK
+MORC — Tujuan dan Arah Pengembangan Proyek
 
-Nama Proyek: MORC
-Kepanjangan: Modern Optimized Runtime Compiler
-Ekstensi Berkas: ".morc"
-Jenis: Bahasa Pemrograman Serbaguna
-Bahasa Implementasi Compiler: C11
-Sistem Build: CMake
-Tahap Pengembangan: M0 — Fondasi Bahasa
-Organisasi: JANUARPROGRAM
+Modern Optimized Runtime Compiler
+
+MORC adalah bahasa pemrograman serbaguna independen yang dirancang untuk menggabungkan kemudahan penggunaan, performa, fleksibilitas, keamanan, dan ekosistem pengembangan yang terpadu.
+
+MORC bertujuan menyediakan bahasa yang mudah dipelajari oleh pemula, tetapi tetap memiliki kemampuan yang memadai untuk rekayasa perangkat lunak tingkat lanjut, pemrograman sistem, dan pengembangan aplikasi.
 
 ---
 
-1. Gambaran Umum Proyek
+1. Visi
 
-MORC adalah bahasa pemrograman serbaguna yang dikembangkan secara independen dengan tujuan menggabungkan kemudahan penggunaan, performa, fleksibilitas, dan keamanan dalam satu ekosistem pengembangan.
+MORC bertujuan menjadi bahasa pemrograman yang praktis, andal, serbaguna, dan memiliki identitas sendiri.
 
-MORC dirancang agar mudah dipelajari oleh pemula, tetapi tetap memiliki kemampuan yang cukup untuk pengembangan perangkat lunak tingkat lanjut.
+Visi jangka panjangnya adalah membuat pengembangan perangkat lunak lebih mudah diakses tanpa mengorbankan kualitas rekayasa, performa, maupun keamanan.
 
-MORC harus memiliki identitas dan arsitekturnya sendiri. MORC bukan tiruan langsung dari Python, C, C++, Rust, Java, ataupun JavaScript.
+2. Misi
 
-Ekosistem MORC direncanakan memiliki:
+Pengembangan MORC berpedoman pada tujuan berikut:
 
-- Sintaks dan tata bahasa sendiri.
-- Lexer dan parser.
+- Menciptakan bahasa yang mudah dipelajari dan ekspresif.
+- Mendukung pemula maupun programmer tingkat lanjut.
+- Memiliki spesifikasi bahasa yang konsisten dan dapat dikembangkan.
+- Mengutamakan keamanan memori dan praktik pemrograman yang aman.
+- Menyediakan perilaku runtime yang dapat diprediksi.
+- Mendukung operasi basis data melalui SQL terintegrasi.
+- Mengembangkan alat debugging dan diagnostik tingkat lanjut.
+- Mendukung pengembangan aplikasi native dan lintas platform.
+- Membangun arsitektur compiler yang modular.
+- Mengembangkan ekosistem package manager dan perangkat pengembangan sendiri.
+
+3. Prinsip Utama
+
+Kesederhanaan
+
+Sintaks dan fitur bahasa harus mudah dipahami, konsisten, dan praktis.
+
+Keamanan sebagai Standar
+
+Compiler dan runtime harus mencegah kesalahan pemrograman umum sejauh memungkinkan.
+
+Performa
+
+MORC harus mengutamakan kompilasi dan eksekusi yang efisien tanpa mengorbankan kebenaran dan keamanan program.
+
+Fleksibilitas
+
+Bahasa harus mendukung berbagai gaya pemrograman dan kebutuhan aplikasi.
+
+Modularitas
+
+Komponen compiler, runtime, backend, dan perangkat pengembangan harus dapat dipelihara serta dikembangkan secara terpisah.
+
+Transparansi
+
+Diagnostik, perilaku runtime, keterbatasan, dan jaminan keamanan harus didokumentasikan secara jelas.
+
+Keandalan
+
+Setiap fitur yang diimplementasikan harus memiliki pengujian dan dokumentasi yang sesuai.
+
+4. Tujuan Pengembangan Bahasa
+
+MORC dirancang untuk menyediakan:
+
 - Sistem tipe statis dan inferensi tipe.
-- Compiler dan runtime.
-- Sistem pengelolaan memori hybrid.
-- Pustaka standar.
-- Pengelola paket.
-- Peralatan pengembangan dan debugger.
-- Arsitektur keamanan.
-- Integrasi database.
-- Kerangka kerja UI native dan lintas platform.
-- Backend kompilasi modular.
+- Sistem tipe yang konsisten dan dapat dikembangkan.
+- Fungsi, struktur, enumerasi, dan pemrograman generik.
+- Semantik nilai dan model memori hibrida.
+- Mekanisme ownership dan borrowing.
+- Penanganan kesalahan yang terstruktur.
+- Integrasi SQL secara native.
+- Kemampuan pemrograman reaktif.
+- Design by Contract.
+- Diagnostik compiler yang jelas.
 
-Tujuan akhirnya adalah membangun MORC sebagai bahasa pemrograman yang benar-benar berfungsi dan memiliki ekosistem pengembangan mandiri.
+Spesifikasi bahasa harus menjadi acuan utama untuk menentukan perilaku bahasa yang sebenarnya.
 
-2. Visi Utama
+5. Tujuan Compiler dan Runtime
 
-MORC dikembangkan dengan tujuan:
+MORC dirancang menggunakan arsitektur kompilasi modular.
 
-1. Menjadi bahasa pemrograman yang mudah dipelajari.
-2. Memberikan fleksibilitas bagi pemula maupun programmer tingkat lanjut.
-3. Mendukung static typing dan type inference.
-4. Menjadikan keamanan memori sebagai prinsip dasar.
-5. Menggunakan sistem pengelolaan memori hybrid.
-6. Mengintegrasikan SQL secara langsung ke dalam bahasa.
-7. Menyediakan profil keamanan sesuai jenis aplikasi.
-8. Mengembangkan debugger canggih bernama MORC TRACE.
-9. Mendukung time-travel debugging dan deterministic replay.
-10. Mendukung pengembangan aplikasi dengan UI native dan lintas platform.
-11. Memiliki arsitektur compiler yang modular.
-12. Memiliki jalur menuju kompilasi native dan WebAssembly.
-13. Mendukung pengembangan aplikasi nyata.
+Arsitektur yang dituju mencakup:
 
-3. Identitas Bahasa
+- Lexer dan parser.
+- Abstract Syntax Tree (AST).
+- Analisis semantik.
+- Pemeriksaan tipe.
+- Analisis memori.
+- Analisis keamanan.
+- Intermediate Representation (IR).
+- Pipeline optimasi.
+- Backend compiler modular.
+- Runtime dan mesin virtual.
 
-MORC harus mempunyai identitas bahasa yang independen.
+Target kompilasi yang direncanakan:
 
-Prinsip desainnya meliputi:
-
-- Sintaks yang mudah dibaca.
-- Aturan bahasa yang konsisten.
-- Perilaku program yang dapat diprediksi.
-- Pemeriksaan program saat kompilasi.
-- Pesan kesalahan yang jelas.
-- Keamanan secara default.
-- Produktivitas pengembang.
-- Arsitektur yang dapat dikembangkan.
-
-Contoh sintaks yang direncanakan:
-
-show "Hello World!"
-
-name = "Januar"
-age = 18
-active = true
-
-make greet(name)
-    give "Hello, {name}!"
-
-if age >= 18
-    show "Adult"
-otherwise
-    show "Underage"
-
-Contoh tersebut merupakan gambaran sintaks yang diinginkan, bukan pernyataan bahwa seluruh fitur sudah diimplementasikan.
-
-4. Arsitektur Compiler
-
-MORC dirancang menggunakan arsitektur compiler modular.
-
-Alur kompilasi yang direncanakan:
-
-Kode Sumber MORC
-       |
-       v
-     Lexer
-       |
-       v
-     Parser
-       |
-       v
-      AST
-       |
-       v
- Semantic Analyzer
-       |
-       v
-   Type Checker
-       |
-       v
-  Memory Analyzer
-       |
-       v
- Security Analyzer
-       |
-       v
-     MORC IR
-       |
-       v
- Compiler Backend
-       |
-       v
-  Hasil Kompilasi
-
-Setiap komponen harus dapat dikembangkan secara independen tanpa merusak keseluruhan arsitektur.
-
-Backend yang direncanakan:
-
-- C Backend.
+- Backend C.
 - MORC Bytecode VM.
-- Native Optimized Backend.
-- WebAssembly Backend.
-- Platform-Specific Backend.
+- Kompilasi native teroptimasi.
+- WebAssembly.
+- Backend khusus platform.
 
-Pengembangan backend dilakukan secara bertahap.
+Setiap target akan dikembangkan secara bertahap.
 
-5. Sistem Tipe
+6. Tujuan Keamanan Memori
 
-MORC dirancang memiliki sistem tipe modern yang mendukung kemudahan penggunaan sekaligus pemrograman tingkat lanjut.
+Keamanan memori merupakan salah satu prioritas utama MORC.
 
-Tipe dasar yang direncanakan:
-
-- Int
-- Float
-- Bool
-- String
-- Byte
-- Array
-- Map
-- Option
-- Result
-
-Kemampuan tingkat lanjut:
-
-- Struct.
-- Enum.
-- Interface atau Trait.
-- Generic.
-- Inferensi tipe.
-- Deklarasi tipe eksplisit.
-
-Pemeriksaan tipe saat kompilasi harus menjadi prioritas utama.
-
-Konversi tipe otomatis hanya diperbolehkan jika aman dan tidak menimbulkan ambiguitas.
-
-6. Sistem Memori Hybrid
-
-MORC dirancang menggunakan tiga pendekatan pengelolaan memori.
-
-Value Semantics
-
-Digunakan untuk nilai sederhana seperti angka, boolean, dan struktur data berukuran kecil.
-
-Automatic Memory Management
-
-Digunakan untuk objek yang pengelolaannya ditangani oleh runtime MORC.
-
-Ownership dan Borrowing
-
-Digunakan untuk resource yang membutuhkan kontrol eksplisit terhadap kepemilikan dan masa hidupnya.
-
-Target keselamatan:
+MORC bertujuan menyediakan mekanisme untuk:
 
 - Mencegah use-after-free.
 - Mencegah double-free.
-- Bounds checking.
-- Null safety.
-- Deteksi variabel yang belum diinisialisasi.
-- Pembersihan resource secara deterministik.
-- Deteksi konflik borrowing.
+- Melakukan pemeriksaan batas memori.
+- Menyediakan null safety.
+- Mendeteksi nilai yang belum diinisialisasi.
+- Mengelola pembersihan resource secara deterministik.
+- Menyediakan aturan ownership dan borrowing yang aman.
 
-Keamanan memori harus dibuktikan melalui implementasi dan pengujian, bukan sekadar menjadi klaim desain.
+Jaminan keamanan harus didukung implementasi dan pengujian nyata, bukan sekadar deklarasi dalam spesifikasi.
 
-7. MORC SENTINEL — Sistem Keamanan
+7. Tujuan Keamanan — MORC SENTINEL
 
-MORC SENTINEL merupakan subsistem keamanan yang dirancang untuk meningkatkan perlindungan aplikasi.
+MORC SENTINEL merupakan arsitektur keamanan yang direncanakan untuk bahasa MORC.
 
-Profil keamanan yang direncanakan:
+Tujuannya mencakup:
 
-- standard
-- strict
-- server
-- mobile
-- desktop
-- sandbox
-- custom
-
-Arsitektur keamanan mencakup:
-
-1. Analisis keamanan compiler.
-2. Perlindungan runtime.
-3. Sistem izin aplikasi.
-4. Perlindungan database.
-5. Keamanan dependensi.
-
-Kemampuan tambahan:
-
-- Validasi input.
-- Analisis keamanan memori.
-- Ruang lingkup unsafe yang eksplisit.
-- Izin akses filesystem.
-- Izin akses jaringan.
-- Pengikatan parameter SQL yang aman.
+- Analisis keamanan pada tingkat compiler.
+- Perlindungan runtime.
+- Pengelolaan izin aplikasi.
+- Kontrol akses filesystem dan jaringan.
+- Operasi basis data yang aman.
 - Audit dependensi.
-- Pembatasan resource runtime.
+- Pembatasan penggunaan resource.
+- Penanganan operasi tidak aman secara eksplisit.
 
-Pemeriksaan keselamatan dasar tidak boleh dimatikan oleh profil keamanan apa pun.
+Profil keamanan harus dapat menyesuaikan kebutuhan berbagai jenis aplikasi tanpa menonaktifkan pemeriksaan keamanan dasar.
 
-Fitur sandbox harus menggunakan mekanisme isolasi sistem operasi atau runtime yang benar-benar berfungsi.
+8. Tujuan Basis Data — MORC DATA
 
-8. MORC DATA — Integrasi Database Native
-
-MORC dirancang untuk mendukung penggunaan SQL secara langsung di dalam sintaks bahasa.
-
-Backend database pertama yang direncanakan adalah SQLite, kemudian dilanjutkan dengan PostgreSQL.
-
-Contoh sintaks:
-
-database app = connect "app.db"
-
-minimum_age = 18
-
-users = sql app:
-    SELECT id, name, age
-    FROM users
-    WHERE age >= :minimum_age
-
-for user in users
-    show user.name
+MORC DATA bertujuan menyediakan kemampuan basis data yang terintegrasi langsung dengan bahasa.
 
 Kemampuan yang direncanakan:
 
-- Named parameter binding.
-- Diagnostik SQL.
-- Manajemen transaksi.
-- Validasi skema database.
-- Query tracing.
-- Integrasi SQLite.
-- Integrasi PostgreSQL.
+- Sintaks SQL native.
+- Parameterized query.
+- Pengelolaan transaksi.
+- Diagnostik basis data.
+- Pelacakan query.
+- Dukungan SQLite.
+- Kemampuan menambahkan backend basis data lain pada masa mendatang.
 
-Penggunaan parameter binding harus menjadi standar untuk mencegah SQL injection.
+Pengikatan parameter yang aman harus diutamakan daripada menyusun query secara langsung menggunakan input yang tidak tepercaya.
 
-9. MORC TRACE — Sistem Debugging Canggih
+9. Tujuan Debugging — MORC TRACE
 
-MORC TRACE merupakan sistem debugging dan analisis eksekusi program.
+MORC TRACE merupakan sistem debugging tingkat lanjut yang direncanakan untuk MORC.
 
-Tujuannya adalah memberikan kemampuan pengamatan program yang lebih mendalam dibandingkan debugger konvensional.
+Kemampuan jangka panjangnya mencakup:
 
-Kemampuan yang direncanakan:
-
-- Breakpoints.
+- Breakpoint.
 - Eksekusi langkah demi langkah.
 - Pemeriksaan variabel.
 - Pemeriksaan call stack.
 - Pemeriksaan exception.
-- Event timeline.
-- Reverse execution.
+- Linimasa peristiwa.
+- Eksekusi mundur.
 - Time-travel debugging.
 - Deterministic replay.
 
-Perintah CLI yang direncanakan:
+Keandalan replay harus memperhitungkan input eksternal, waktu, nilai acak, penjadwalan, dan operasi I/O.
 
-morc debug
-morc debug --record
-morc debug --replay session.trace
-morc debug --reverse
+Informasi sensitif harus dilindungi dalam rekaman debugging.
 
-Deterministic replay harus memperhitungkan input eksternal, waktu, randomness, penjadwalan, dan operasi I/O.
+10. Tujuan Pengembangan Aplikasi
 
-Informasi sensitif harus dilindungi dari rekaman TRACE.
-
-10. MORC UI — Ekosistem Antarmuka Aplikasi
-
-MORC dirancang untuk menyediakan dua pendekatan pengembangan UI.
+MORC bertujuan mendukung pengembangan aplikasi melalui dua pendekatan UI yang saling melengkapi.
 
 Native UI
 
-Menggunakan kemampuan antarmuka asli setiap platform melalui adapter khusus.
+- Integrasi antarmuka native platform.
+- Adapter khusus platform.
+- Akses terhadap kemampuan native aplikasi.
 
-Cross-Platform MORC UI
+Cross-platform MORC UI
 
-Menggunakan renderer, sistem widget, dan arsitektur UI milik MORC sendiri.
-
-Kemampuan UI yang direncanakan:
-
-- Window management.
-- Sistem layout.
-- Sistem widget.
+- Sistem widget terpadu.
+- Mesin layout.
 - Reactive state.
-- Event handling.
+- Penanganan event.
 - Animasi.
-- Accessibility.
-- Tema.
-- Custom drawing.
-- Hot reload.
+- Aksesibilitas.
+- Sistem tema.
+- Rendering khusus.
+
+Tujuan jangka panjangnya adalah memungkinkan pengembangan aplikasi tanpa mewajibkan pengguna menulis bahasa khusus platform untuk alur kerja MORC pada umumnya.
+
+11. Ekosistem Pengembangan
+
+Ekosistem MORC yang direncanakan mencakup:
+
+- Standard library.
+- Package manager ("morpkg").
+- Diagnostik compiler ("MORC INSIGHT").
+- Perangkat pengembangan ("MORC LIVE").
+- Debugger tingkat lanjut ("MORC TRACE").
+- Perangkat keamanan ("MORC SENTINEL").
+- Perangkat dokumentasi.
+- Infrastruktur pengujian.
+- Package registry.
+
+Seluruh komponen ekosistem harus berkembang sejalan dengan bahasa MORC.
+
+12. Target Platform
 
 Target platform jangka panjang:
 
@@ -324,232 +220,47 @@ Target platform jangka panjang:
 - Linux.
 - macOS.
 - iOS.
+- WebAssembly.
 
-SDK dan adapter platform dapat digunakan secara internal. Namun, pengembangan aplikasi MORC biasa tidak seharusnya mengharuskan pengguna menulis Java atau Kotlin.
+Dukungan platform harus dikembangkan secara bertahap dan dibuktikan melalui proses build serta pengujian nyata.
 
-11. Sistem Tambahan MORC
+Platform yang masih direncanakan tidak boleh dinyatakan sebagai platform yang sudah didukung.
 
-MORC direncanakan memiliki beberapa subsistem tambahan.
+13. Standar Rekayasa Perangkat Lunak
 
-MORC CONTRACT
+Pengembangan MORC harus mengikuti standar berikut:
 
-Mendukung pemrograman berbasis kontrak melalui precondition dan aturan validasi lainnya.
+1. Mempertahankan arsitektur yang jelas dan terdokumentasi.
+2. Menjaga fungsionalitas yang sudah berjalan, kecuali terdapat alasan kuat untuk mengubahnya.
+3. Mengimplementasikan fungsi nyata, bukan sekadar placeholder.
+4. Menguji perubahan yang relevan sebelum menyatakannya selesai.
+5. Mempertahankan pengujian regresi.
+6. Melakukan pengujian keamanan pada komponen penting.
+7. Mendokumentasikan keterbatasan yang diketahui.
+8. Menjaga konsistensi antara spesifikasi dan implementasi.
+9. Menghindari klaim kompatibilitas dan performa tanpa bukti.
+10. Mempertahankan prosedur build dan pengujian yang dapat direproduksi.
 
-MORC REACTIVE
+14. Filosofi Pengembangan
 
-Menyediakan pengelolaan state reaktif dan nilai hasil perhitungan otomatis.
+MORC harus dikembangkan secara bertahap.
 
-MORC INSIGHT
+Setiap komponen utama harus memiliki:
 
-Sistem diagnostik compiler yang menyediakan kode kesalahan, lokasi sumber, penjelasan, saran perbaikan, dan peringatan keamanan.
+- Tujuan yang jelas.
+- Spesifikasi teknis.
+- Rencana implementasi.
+- Pengujian fungsional.
+- Pertimbangan keamanan.
+- Dokumentasi.
+- Status penyelesaian yang jelas.
 
-MORC LIVE
+Ketepatan, keamanan, dan kemudahan pemeliharaan lebih diutamakan daripada menambahkan fitur secara terburu-buru.
 
-Peralatan pengembangan yang mencakup pemantauan perubahan berkas, kompilasi inkremental, pratinjau UI, hot reload, dan integrasi TRACE.
+15. Tujuan Akhir
 
-12. Pustaka Standar
+Tujuan akhir MORC adalah membangun bahasa pemrograman yang benar-benar independen, berfungsi, aman, dan dapat dikembangkan.
 
-Pustaka standar MORC direncanakan memiliki modul berikut:
+MORC tidak hanya bertujuan meniru bahasa pemrograman yang sudah ada. MORC harus memiliki identitas, fondasi teknis, prinsip rekayasa, dan ekosistemnya sendiri.
 
-Modul| Fungsi
-core| Fungsionalitas dasar bahasa
-io| Input dan output
-math| Operasi matematika
-string| Manipulasi string
-collections| Struktur data koleksi
-fs| Operasi filesystem
-net| Jaringan
-http| Fungsionalitas HTTP
-json| Pengolahan JSON
-crypto| Operasi kriptografi
-async| Pemrograman asinkron
-thread| Pengelolaan thread
-process| Pengelolaan proses
-database| Integrasi database
-ui| Pengembangan antarmuka
-
-13. MORPKG — Pengelola Paket
-
-MORPKG merupakan pengelola paket resmi yang direncanakan untuk ekosistem MORC.
-
-Tujuannya mencakup:
-
-- Pengelolaan dependensi.
-- Dukungan lockfile.
-- Resolusi versi.
-- Registry paket.
-- Verifikasi checksum.
-- Audit kerentanan.
-- Build yang dapat direproduksi.
-
-MORPKG harus mengutamakan integritas dependensi, keandalan, dan konsistensi lingkungan pengembangan.
-
-14. Peralatan Pengembangan
-
-Toolchain MORC direncanakan memiliki perintah berikut:
-
-morc new MyApp
-morc build
-morc run
-morc check
-morc test
-morc fmt
-morc lint
-morc debug
-morc audit
-morc doc
-
-Perintah tersebut merupakan target pengembangan dan bukan klaim bahwa seluruhnya sudah tersedia.
-
-15. Target Platform
-
-MORC dirancang dengan tujuan kompatibilitas lintas platform dalam jangka panjang.
-
-Platform| Tujuan
-Android| Pengembangan aplikasi native
-Windows| Pengembangan aplikasi desktop
-Linux| Pengembangan aplikasi desktop dan sistem
-macOS| Aplikasi native dan lintas platform
-iOS| Pengembangan aplikasi mobile
-WebAssembly| Eksekusi berbasis web
-
-Setiap platform membutuhkan implementasi, integrasi backend, pengujian, dan validasi kompatibilitas tersendiri.
-
-16. Filosofi Pengembangan
-
-Pengembangan MORC harus mengikuti prinsip berikut.
-
-Mengutamakan Kebenaran Implementasi
-
-Perilaku bahasa harus dapat diprediksi dan didefinisikan dengan jelas.
-
-Keamanan sebagai Standar
-
-Keamanan harus menjadi bagian dari arsitektur bahasa sejak awal.
-
-Pengembangan Bertahap
-
-Setiap fitur dikembangkan melalui tahapan yang terukur dan dapat diverifikasi.
-
-Identitas Independen
-
-MORC harus memiliki sintaks, arsitektur, dan ekosistem sendiri.
-
-Modularitas
-
-Komponen compiler, runtime, dan integrasi platform harus mudah dikembangkan.
-
-Implementasi yang Jujur
-
-Fitur hanya boleh dinyatakan selesai jika sudah diimplementasikan dan diuji.
-
-Desain Berbasis Dokumentasi
-
-Fitur utama harus memiliki spesifikasi yang jelas sebelum implementasi berskala besar dimulai.
-
-17. Tahap Awal Pengembangan — M0
-
-Tahap pertama MORC adalah M0 — Fondasi Bahasa.
-
-Tujuannya adalah menetapkan keputusan desain fundamental sebelum memulai implementasi compiler berskala besar.
-
-Dokumentasi yang direncanakan:
-
-docs/
-    LANGUAGE_SPEC.md
-    SYNTAX_SPEC.md
-    MEMORY_SECURITY_SPEC.md
-    DEBUG_DATA_UI_SPEC.md
-    ROADMAP.md
-
-grammar/
-    morc.ebnf
-
-Target M0:
-
-1. Menentukan identitas bahasa MORC.
-2. Menetapkan grammar.
-3. Menentukan aturan blok dan indentasi.
-4. Merancang sistem tipe.
-5. Menentukan model memori hybrid.
-6. Menetapkan arsitektur keamanan.
-7. Menentukan sintaks SQL native.
-8. Merancang model event TRACE.
-9. Menentukan arsitektur backend UI.
-10. Menetapkan standar kode kesalahan dan diagnostik.
-11. Menyiapkan pengujian spesifikasi.
-
-M0 harus berfokus pada konsistensi desain dan kelayakan teknis, bukan terburu-buru mengimplementasikan seluruh ekosistem.
-
-18. Arah Struktur Repository
-
-Struktur repository yang direncanakan:
-
-MORC/
-├── docs/
-├── grammar/
-├── examples/
-├── tests/
-├── src/
-│   ├── lexer/
-│   ├── parser/
-│   ├── ast/
-│   ├── semantic/
-│   ├── runtime/
-│   └── compiler/
-├── include/
-├── CMakeLists.txt
-├── README.md
-├── OBJECTIVE.md
-├── PROMPT.md
-└── LICENSE
-
-Struktur tersebut dapat berkembang mengikuti kebutuhan arsitektur MORC.
-
-19. Tujuan Jangka Panjang
-
-Tujuan akhir MORC adalah menjadi bahasa pemrograman yang benar-benar independen, berfungsi, dan dapat dikembangkan secara luas.
-
-MORC diharapkan memiliki:
-
-- Compiler sendiri.
-- Runtime sendiri.
-- Model memori sendiri.
-- Pustaka standar sendiri.
-- Ekosistem pengelolaan paket sendiri.
-- Infrastruktur debugging sendiri.
-- Arsitektur keamanan sendiri.
-- Integrasi database sendiri.
-- Ekosistem pengembangan UI sendiri.
-- Berbagai target kompilasi.
-
-Pengembangan harus dilakukan melalui tahapan rekayasa yang dapat diverifikasi, dengan setiap kemampuan utama didukung implementasi, pengujian, dan dokumentasi.
-
----
-
-MORC — Modern Optimized Runtime Compiler
-
-Bahasa pemrograman yang dibangun dengan mengutamakan kesederhanaan, performa, fleksibilitas, dan keamanan.
-# MORC — Project Objective
-
-> Project vision and long-term engineering objectives.
-
-## Current Development Status
-
-- Current version: v0.7.0
-- Development stage: Beta
-- Current implementation: See README.md and CHANGELOG.md
-- Planned features: See ROADMAP.md
-
-## Implementation Policy
-
-Every feature must be classified as:
-
-- Implemented — available and tested.
-- In Progress — currently being developed.
-- Planned — design or implementation has not been completed.
-- Experimental — available but not yet stable.
-
-A feature must not be described as implemented
-without corresponding code and tests.
-INI SEMUA MASIH TAHAP BETA BELOM SELURUHNYA SELESAI
+MORC — Bangun bahasa. Bangun ekosistem. Bangun dengan benar.

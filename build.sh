@@ -5,7 +5,8 @@
 #            MORC_NO_SQLITE=1 ./build.sh   -> tanpa database (lebih cepat dibangun)
 # SQLite (third_party/sqlite, domain publik) dikompilasi sekali ke build/sqlite3.o:
 # butuh sekitar 20-30 detik di PC, beberapa menit di HP.
-# Variabel opsional: CC, BUILD_DIR (default build), MORC_CFLAGS, MORC_LDFLAGS (mis. -static), MORC_NO_SQLITE.
+# Variabel opsional: CC, BUILD_DIR (default build), MORC_CFLAGS (untuk sumber MORC), MORC_SQLITE_CFLAGS (untuk SQLite),
+# MORC_LDFLAGS (mis. -static), MORC_NO_SQLITE.
 set -e
 cd "$(dirname "$0")"
 BUILD_DIR="${BUILD_DIR:-build}"
@@ -21,7 +22,7 @@ else
     DB_OBJ="$BUILD_DIR/sqlite3.o"
     if [ ! -f "$DB_OBJ" ]; then
         echo "mengompilasi SQLite (sekali saja)..."
-        $CC $MORC_CFLAGS -O2 -c third_party/sqlite/sqlite3.c -o "$DB_OBJ" \
+        $CC $MORC_SQLITE_CFLAGS -O2 -c third_party/sqlite/sqlite3.c -o "$DB_OBJ" \
             -DSQLITE_THREADSAFE=0 -DSQLITE_OMIT_LOAD_EXTENSION -DSQLITE_OMIT_SHARED_CACHE \
             -DSQLITE_DEFAULT_MEMSTATUS=0 -DSQLITE_DQS=0 -DSQLITE_OMIT_DEPRECATED -DSQLITE_TEMP_STORE=2 \
             -DSQLITE_OMIT_PROGRESS_CALLBACK

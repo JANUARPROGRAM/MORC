@@ -49,7 +49,7 @@ typedef struct {
     do {                                                                      \
         if ((n) == (cap)) {                                                   \
             (cap) = (cap) ? (cap) * 2 : 8;                                    \
-            (arr) = morc_xrealloc((arr), (cap) * sizeof *(arr));              \
+            (arr) = morc_xrealloc_array((arr), (cap), sizeof *(arr));              \
         }                                                                     \
         (arr)[(n)++] = (item);                                                \
     } while (0)
@@ -198,8 +198,8 @@ static int cperm(C *c, const int *p, int n) {
     memcpy(copy, p, (size_t)n * sizeof *copy);
     if (m->nperms == m->pcap) {
         m->pcap = m->pcap ? m->pcap * 2 : 8;
-        m->perms = morc_xrealloc(m->perms, m->pcap * sizeof *m->perms);
-        m->perm_len = morc_xrealloc(m->perm_len, m->pcap * sizeof *m->perm_len);
+        m->perms = morc_xrealloc_array(m->perms, m->pcap, sizeof *m->perms);
+        m->perm_len = morc_xrealloc_array(m->perm_len, m->pcap, sizeof *m->perm_len);
     }
     m->perms[m->nperms] = copy;
     m->perm_len[m->nperms] = n;
@@ -212,7 +212,7 @@ static size_t emit(C *c, int op, int a, int b, int cc, int d, const Node *at) {
     Func *f = F;
     if (f->ncode == f->cap) {
         f->cap = f->cap ? f->cap * 2 : 32;
-        f->code = morc_xrealloc(f->code, f->cap * sizeof *f->code);
+        f->code = morc_xrealloc_array(f->code, f->cap, sizeof *f->code);
     }
     Ins *i = &f->code[f->ncode];
     i->op = op;

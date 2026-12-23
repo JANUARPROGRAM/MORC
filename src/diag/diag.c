@@ -26,6 +26,7 @@ static const struct { const char *code, *help; } HELP[] = {
     {"MORC-S012", "periksa path (relatif terhadap berkas pengimpor)"},
     {"MORC-S013", "pindahkan ke berkas utama"},
     {"MORC-S014", "selesaikan blok sampai akhir agar transaksi di-commit"},
+    {"MORC-S015", "gunakan widget: column, row, text, heading, button, input, checkbox, spacer, divider"},
     {"MORC-S009", "gunakan variabel biasa"},
     {"MORC-S007", "ubah state sumbernya"},
     {"MORC-S008", "pecah siklus"},
@@ -48,6 +49,7 @@ static const struct { const char *code, *help; } HELP[] = {
     {"MORC-D001", "periksa query"},
     {"MORC-D002", "deklarasikan variabel"},
     {"MORC-D003", "periksa skema"},
+    {"MORC-D005", "persempit dengan WHERE/LIMIT"},
     {"MORC-D004", "periksa URI dan izin"},
     {"MORC-C001", "perbaiki argumen pemanggil"},
     {"MORC-C002", "perbaiki implementasi fungsi"},
@@ -56,6 +58,7 @@ static const struct { const char *code, *help; } HELP[] = {
     {"MORC-R003", "naikkan batas atau kurangi pemakaian"},
     {"MORC-R005", "lihat docs/ROADMAP.md"},
     {"MORC-R006", "periksa jalur dan izin"},
+    {"MORC-R007", "pindahkan perubahan state ke badan button"},
     {"MORC-R004", "gunakan rentang lebih kecil"},
 };
 
@@ -77,7 +80,7 @@ void diag_addv(MorcDiagList *d, const char *code, MorcSeverity sev, int line, in
                const char *help, const char *fmt, va_list ap) {
     if (d->n == d->cap) {
         d->cap = d->cap ? d->cap * 2 : 8;
-        d->v = morc_xrealloc(d->v, d->cap * sizeof *d->v);
+        d->v = morc_xrealloc_array(d->v, d->cap, sizeof *d->v);
     }
     MorcDiag *x = &d->v[d->n++];
     memset(x, 0, sizeof *x);
@@ -171,6 +174,11 @@ void diag_render(const MorcDiagList *d, FILE *out) {
         if (x->help) fprintf(out, "%*s = bantuan: %s\n", w, "", x->help);
         fputc('\n', out);
     }
+}
+
+void diag_clear(MorcDiagList *d) {
+    for (size_t i = 0; i < d->n; i++) { free(d->v[i].msg); free(d->v[i].help); }
+    d->n = 0;
 }
 
 void diag_free(MorcDiagList *d) {

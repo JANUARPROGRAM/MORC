@@ -1,0 +1,4 @@
+database db = connect ":memory:"
+rows = sql db:
+    WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 200000)
+    SELECT x FROM c

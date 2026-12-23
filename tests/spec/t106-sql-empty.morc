@@ -1,0 +1,7 @@
+database db = connect ":memory:"
+sql db:
+    CREATE TABLE e (n INTEGER)
+r = sql db:
+    SELECT n FROM e
+show r
+show len(r)

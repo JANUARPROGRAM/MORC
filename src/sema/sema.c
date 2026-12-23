@@ -45,7 +45,7 @@ typedef struct {
     MorcDiagList *dl;
     FnInfo *fns;
     size_t nfn;
-    NodeVec structs, enums, allow, deny;
+    NodeVec structs, enums, windows, allow, deny;
     SScope *globals;
     char profile[16];
     int loop;
@@ -861,6 +861,12 @@ static void stmt(S *s, SScope *sc, const Node *n) {
         break;
     }
     case N_UNSAFE: block(s, sc, n->b); break;
+    case N_RUN: {
+        int ok = 0;
+        for (size_t j = 0; j < s->windows.n; j++) if (!strcmp(s->windows.v[j]->text, n->text)) ok = 1;
+        if (!ok) serr(s, n, "MORC-S001", "window '%s' tidak terdefinisi", n->text);
+        break;
+    }
     case N_TRANSACTION: {
         SVar *dv = var_find(sc, n->text);
         if (!dv) serr(s, n, "MORC-S001", "database '%s' tidak terdefinisi", n->text);
@@ -874,6 +880,102 @@ static void stmt(S *s, SScope *sc, const Node *n) {
     }
     default: break; /* deklarasi (func/struct/enum/...) ditangani terpisah */
     }
+}
+
+/* ---------- UI ---------- */
+
+static const char *UI_PROPS_WINDOW[] = {"title", "size", NULL};
+static const char *UI_PROPS_BOX[] = {"gap", "padding", "align", "width", NULL};
+
+static int in_list(const char **l, const char *n) {
+    for (; *l; l++) if (!strcmp(*l, n)) return 1;
+    return 0;
+}
+
+static void ui_items(S *s, SScope *sc, const Node *block, int in_window);
+
+static void ui_arg_count(S *s, const Node *n, size_t lo, size_t hi) {
+    if (n->kids.n < lo || n->kids.n > hi) {
+        if (lo == hi) serr(s, n, "MORC-S004", "widget '%s' butuh %zu argumen, diberi %zu", n->text, lo, n->kids.n);
+        else serr(s, n, "MORC-S004", "widget '%s' butuh %zu sampai %zu argumen, diberi %zu", n->text, lo, hi, n->kids.n);
+    }
+}
+
+static void ui_bound_var(S *s, SScope *sc, const Node *w, const char *kind) {
+    if (w->kids.n == 0) return;
+    const Node *a = w->kids.v[0];
+    if (a->kind != N_IDENT) { serr(s, a, "MORC-S015", "argumen pertama '%s' harus nama variabel state (%s)", w->text, kind); return; }
+    SVar *v = var_find(sc, a->text);
+    if (!v) { serr(s, a, "MORC-S001", "nama '%s' tidak terdefinisi", a->text); return; }
+    v->assigned = 1;
+}
+
+static void ui_node(S *s, SScope *sc, const Node *k, int in_window) {
+    switch (k->kind) {
+    case N_UIASSIGN:
+        if (!in_list(in_window ? UI_PROPS_WINDOW : UI_PROPS_BOX, k->text))
+            serr(s, k, "MORC-S015", "properti '%s' tidak dikenal pada %s", k->text, in_window ? "window (title, size)" : "layout (gap, padding, align, width)");
+        else infer(s, sc, k->a);
+        return;
+    case N_WIDGET: {
+        const char *w = k->text;
+        for (size_t i = 0; i < k->kids.n; i++) {
+            if ((!strcmp(w, "input") || !strcmp(w, "checkbox")) && i == 0) continue; /* dicek terpisah */
+            infer(s, sc, k->kids.v[i]);
+        }
+        if (!strcmp(w, "column") || !strcmp(w, "row")) {
+            ui_arg_count(s, k, 0, 0);
+            ui_items(s, sc, k->b, 0);
+        } else if (!strcmp(w, "text") || !strcmp(w, "heading")) {
+            ui_arg_count(s, k, 1, 1);
+            if (k->b) serr(s, k, "MORC-S015", "widget '%s' tidak punya badan", w);
+        } else if (!strcmp(w, "button")) {
+            ui_arg_count(s, k, 1, 1);
+            if (k->b) block(s, sc, k->b); /* handler: pernyataan biasa, boleh mengubah state */
+        } else if (!strcmp(w, "input")) {
+            ui_arg_count(s, k, 1, 2);
+            ui_bound_var(s, sc, k, "String");
+        } else if (!strcmp(w, "checkbox")) {
+            ui_arg_count(s, k, 2, 2);
+            ui_bound_var(s, sc, k, "Bool");
+        } else if (!strcmp(w, "spacer") || !strcmp(w, "divider")) {
+            ui_arg_count(s, k, 0, 0);
+        } else {
+            serr(s, k, "MORC-S015", "widget '%s' tidak dikenal (tersedia: column, row, text, heading, button, input, checkbox, spacer, divider)", w);
+        }
+        return;
+    }
+    case N_IF:
+        if (k->flags & F_UI) {
+            need_bool(s, k->a, infer(s, sc, k->a), "kondisi 'if'");
+            ui_items(s, sc, k->b, in_window);
+            if (k->c) {
+                if (k->c->kind == N_IF) ui_node(s, sc, k->c, in_window);
+                else ui_items(s, sc, k->c, in_window);
+            }
+            return;
+        }
+        break;
+    case N_FOR:
+        if (k->flags & F_UI) {
+            Ty *it = infer(s, sc, k->a), *el = &T_ANY;
+            if (it->k == TY_ARR || it->k == TY_MAP) el = it->a;
+            else if (it->k != TY_ANY && it->k != TY_TUPLE) serr(s, k->a, "MORC-T001", "'for' butuh Array, Tuple, atau Map");
+            SScope *ls = scope_new(s, sc);
+            var_declare(s, ls, k->text, el, 1);
+            ui_items(s, ls, k->b, in_window);
+            return;
+        }
+        break;
+    default: break;
+    }
+    serr(s, k, "MORC-S015", "hanya widget, properti, 'if', dan 'for' yang boleh berada di dalam tampilan UI");
+}
+
+static void ui_items(S *s, SScope *sc, const Node *block, int in_window) {
+    if (!block) return;
+    SScope *bs = scope_new(s, sc);
+    for (size_t i = 0; i < block->kids.n; i++) ui_node(s, bs, block->kids.v[i], in_window);
 }
 
 static void analyze_fn(S *s, FnInfo *fi) {
@@ -927,6 +1029,14 @@ int sema_check(const Node *prog, MorcDiagList *dl) {
         if (n->kind != N_ENUM) continue;
         if (find_enum(&s, n->text) || find_struct(&s, n->text)) serr(&s, n, "MORC-S002", "enum '%s' sudah didefinisikan", n->text);
         else nodevec_push(&s.ar, &s.enums, (Node *)n);
+    }
+    for (size_t k = 0; k < prog->kids.n; k++) {
+        const Node *n = prog->kids.v[k];
+        if (n->kind != N_WINDOW) continue;
+        int dup = 0;
+        for (size_t j = 0; j < s.windows.n; j++) if (!strcmp(s.windows.v[j]->text, n->text)) dup = 1;
+        if (dup) serr(&s, n, "MORC-S002", "window '%s' sudah didefinisikan", n->text);
+        else nodevec_push(&s.ar, &s.windows, (Node *)n);
     }
     size_t nf = 0;
     for (size_t k = 0; k < prog->kids.n; k++) if (prog->kids.v[k]->kind == N_FUNC) nf++;
@@ -986,7 +1096,13 @@ int sema_check(const Node *prog, MorcDiagList *dl) {
             declare_new(&s, s.globals, n, n->text, &T_ANY, 1, 0);
             break;
         }
-        case N_FUNC: case N_STRUCT: case N_ENUM: case N_TRAIT: case N_IMPL: case N_APP: case N_WINDOW:
+        case N_APP: {
+            Ty *at = infer(&s, s.globals, n->a);
+            if (at->k != TY_STR && at->k != TY_ANY) serr(&s, n->a, "MORC-T001", "judul app harus String");
+            break;
+        }
+        case N_WINDOW: ui_items(&s, s.globals, n->a, 1); break;
+        case N_FUNC: case N_STRUCT: case N_ENUM: case N_TRAIT: case N_IMPL:
         case N_SECURITY: case N_ALLOW: case N_DENY:
             break;
         default: stmt(&s, s.globals, n);

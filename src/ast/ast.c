@@ -1,5 +1,6 @@
 #include "morc/ast.h"
 #include "morc/util.h"
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -10,6 +11,7 @@ struct MorcArenaBlock {
 };
 
 void *arena_alloc(MorcArena *a, size_t n) {
+    if (n > SIZE_MAX / 2) { fputs("morc: alokasi terlalu besar\n", stderr); exit(2); }
     n = (n + 15u) & ~(size_t)15u;
     if (!a->head || a->head->used + n > a->head->cap) {
         size_t cap = n > 16384 ? n : 16384;

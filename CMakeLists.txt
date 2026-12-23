@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(MORC VERSION 0.7.0 LANGUAGES C)
+project(MORC VERSION 0.7.1 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -47,8 +47,7 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(morc PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-# Front-end, analisis semantik, interpreter AST, compiler bytecode,
-# module loader, dan virtual machine.
+# Front-end (lexer, parser, AST, diagnostik) + analisis semantik/tipe statis + interpreter pohon-AST dasar. Backend/VM belum ada.
 enable_testing()
 add_test(NAME spec_front_end
     COMMAND sh ${CMAKE_SOURCE_DIR}/tests/run_spec.sh $<TARGET_FILE:morc>

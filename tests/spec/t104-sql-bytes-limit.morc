@@ -1,0 +1,4 @@
+database db = connect ":memory:"
+rows = sql db:
+    WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 100)
+    SELECT hex(zeroblob(1000000)) AS h FROM c

@@ -728,6 +728,23 @@ static int widget_arg_start(TokKind k) {
            k == K_TRUE || k == K_FALSE || k == K_NULL;
 }
 
+static Node *parse_ui_items(P *p, const Token *hdr);
+
+/* if/for di dalam tampilan UI: badan berupa item UI (widget), bukan pernyataan */
+static Node *parse_ui_if_chain(P *p) {
+    const Token *t = adv(p);
+    Node *n = mk(p, N_IF, t);
+    n->flags |= F_UI;
+    n->a = parse_expr(p);
+    n->b = parse_ui_items(p, t);
+    if (at(p, K_OTHERWISE)) {
+        const Token *o = adv(p);
+        if (at(p, K_IF)) n->c = parse_ui_if_chain(p);
+        else n->c = parse_ui_items(p, o);
+    }
+    return n;
+}
+
 static Node *parse_ui_items(P *p, const Token *hdr) {
     begin_body(p, hdr);
     Node *b = mk(p, N_BLOCK, &p->tv->v[p->i - 1]);
@@ -752,8 +769,21 @@ static Node *parse_ui_items(P *p, const Token *hdr) {
                 push(p, item, parse_expr(p));
                 if (!accept(p, T_COMMA)) break;
             }
-            if (accept(p, T_COLON)) item->b = parse_ui_items(p, t);
+            if (accept(p, T_COLON)) item->b = !strcmp(t->text, "button") ? parse_block(p, t) : parse_ui_items(p, t); /* button = handler (pernyataan) */
             else end_stmt(p);
+        } else if (t->kind == K_IF) {
+            item = parse_ui_if_chain(p);
+            maybe_end(p, t, item);
+        } else if (t->kind == K_FOR) {
+            adv(p);
+            const Token *id = expect(p, T_IDENT, "nama variabel loop");
+            expect(p, K_IN, "'in'");
+            item = mk(p, N_FOR, t);
+            item->flags |= F_UI;
+            item->text = S(p, id->text);
+            item->a = parse_expr(p);
+            item->b = parse_ui_items(p, t);
+            maybe_end(p, t, item);
         } else {
             item = parse_statement(p);
         }

@@ -40,5 +40,7 @@ void diag_add(MorcDiagList *d, const char *code, MorcSeverity sev, int line, int
 int diag_error_count(const MorcDiagList *d);
 void diag_render(const MorcDiagList *d, FILE *out);
 void diag_free(MorcDiagList *d);
+/* Menghapus semua diagnostik yang tercatat (berkas sumber tetap). */
+void diag_clear(MorcDiagList *d);
 
 #endif

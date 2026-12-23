@@ -2,6 +2,12 @@
 
 Format: tiap versi merangkum fitur yang ditambahkan. Versi `0.x` = menuju 1.0 (lihat `docs/V1_SCOPE.md`).
 
+## 0.7.1 — pengerasan keamanan (lihat docs/HARDENING.md)
+- **Perbaikan verifier bytecode**: operan `-1` pada lompatan/konstanta lolos validasi (baca di luar batas) dan pemeriksaan slot dapat overflow.
+- Batas resource: ukuran sumber/bytecode/total import, baris & byte hasil query (`MORC-D005`), `range()`, `--max-steps`.
+- Modul yang merupakan symlink ke berkas non-`.morc` ditolak; overflow bertanda pada `range()` diperbaiki.
+- CI: ASan+UBSan, operan ekstrem, libFuzzer, ARM64 native, tanpa `continue-on-error`.
+
 ## 0.7.0
 - **Database SQLite**: `database x = connect "..."`, blok `sql` dengan parameter terikat `:nama`, hasil `SELECT` = array record,
   `transaction` (commit / rollback), izin `database`, SQLite 3.52 disertakan.

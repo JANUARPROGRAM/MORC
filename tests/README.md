@@ -23,3 +23,10 @@ MORC_RUNNER=qemu-aarch64-static tests/run_spec.sh ./wrapper-qemu.sh   # binary A
 - Test database memakai `:memory:` kecuali `t98` yang membuat `morc_spec_t98.db` di folder kerja (dihapus otomatis).
 
 CI (`.github/workflows/build.yml`) menjalankan suite ini untuk setiap binary di OS-nya.
+
+## Uji ketahanan
+```sh
+sh tests/run_hardening.sh build/morc        # batas resource, import, database, VM
+sh tests/run_unit.sh build/morc             # operan bytecode ekstrem (pakai build ASan/UBSan untuk hasil bermakna)
+sh tests/run_fuzz.sh build/morc 60          # libFuzzer (butuh clang + libclang-rt)
+```

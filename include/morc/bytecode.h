@@ -68,7 +68,8 @@ Module *module_read(const unsigned char *buf, size_t len, char *err, size_t errn
 void module_disasm(const Module *m, FILE *out);
 const char *op_name(int op);
 typedef struct {
-    FILE *trace; /* bila tidak NULL: cetak peristiwa eksekusi (mode --debug) */
+    FILE *trace;                    /* bila tidak NULL: cetak peristiwa eksekusi (mode --debug) */
+    unsigned long long max_steps;   /* 0 = tanpa batas; selain itu berhenti dengan MORC-R003 setelah N instruksi */
 } VmOptions;
 
 /* Menjalankan modul. Mengembalikan 0 sukses, 1 kesalahan runtime, 2 modul rusak. */

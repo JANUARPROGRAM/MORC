@@ -1,0 +1,3 @@
+database db = connect ":memory:"
+r = sql db:
+    SELECT zeroblob(100000000) AS z

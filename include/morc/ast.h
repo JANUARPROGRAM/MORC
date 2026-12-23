@@ -27,7 +27,7 @@ typedef enum {
 } NodeKind;
 
 enum {
-    F_OWNED = 1, F_CONST = 2, F_MUT = 4, F_OPTIONAL = 8, F_BORROW = 16, F_END = 32
+    F_OWNED = 1, F_CONST = 2, F_MUT = 4, F_OPTIONAL = 8, F_BORROW = 16, F_END = 32, F_UI = 64
 };
 
 typedef struct Node Node;

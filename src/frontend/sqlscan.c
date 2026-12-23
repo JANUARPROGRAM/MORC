@@ -46,7 +46,7 @@ int sql_scan_params(const char *s, char ***names, size_t *n, size_t *bad_off) {
             for (size_t k = 0; k < *n; k++) if (!strcmp((*names)[k], nm)) dup = 1;
             if (dup) free(nm);
             else {
-                if (*n == cap) { cap = cap ? cap * 2 : 4; *names = morc_xrealloc(*names, cap * sizeof **names); }
+                if (*n == cap) { cap = cap ? cap * 2 : 4; *names = morc_xrealloc_array(*names, cap, sizeof **names); }
                 (*names)[(*n)++] = nm;
             }
             i = j;

@@ -23,7 +23,7 @@ typedef struct { char *p; size_t n, cap; } Buf;
 
 static void buf_add(Buf *b, char c) {
     if (b->n + 1 >= b->cap) {
-        b->cap = b->cap ? b->cap * 2 : 32;
+        b->cap = morc_grow_cap(b->cap, b->n + 2, 32);
         b->p = morc_xrealloc(b->p, b->cap);
     }
     b->p[b->n++] = c;
@@ -47,7 +47,7 @@ static Token *push(Lx *lx, TokKind k, char *text, int line, int col, int len) {
     TokenVec *tv = lx->out;
     if (tv->n == tv->cap) {
         tv->cap = tv->cap ? tv->cap * 2 : 64;
-        tv->v = morc_xrealloc(tv->v, tv->cap * sizeof *tv->v);
+        tv->v = morc_xrealloc_array(tv->v, tv->cap, sizeof *tv->v);
     }
     Token *t = &tv->v[tv->n++];
     memset(t, 0, sizeof *t);
@@ -143,7 +143,7 @@ typedef struct { StrPart *v; int n, cap; } Parts;
 static void parts_add(Parts *ps, int is_expr, char *text, int line, int col) {
     if (ps->n == ps->cap) {
         ps->cap = ps->cap ? ps->cap * 2 : 4;
-        ps->v = morc_xrealloc(ps->v, (size_t)ps->cap * sizeof *ps->v);
+        ps->v = morc_xrealloc_array(ps->v, (size_t)ps->cap, sizeof *ps->v);
     }
     ps->v[ps->n].is_expr = is_expr;
     ps->v[ps->n].text = text;

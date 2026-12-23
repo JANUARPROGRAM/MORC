@@ -12,3 +12,7 @@ Buka **Security → Report a vulnerability** di repositori GitHub ini (laporan p
   Berkas `.db` SQLite tidak dienkripsi.
 - Profil `sandbox` belum tersedia (ditolak dengan `MORC-X006`); izin `allow`/`deny` adalah pemeriksaan bahasa, bukan isolasi proses oleh OS.
 - Verifikasi unduhan dengan `SHA256SUMS` (otomatis oleh `install.sh` / `install.ps1`).
+
+## Batas resource
+Batas ukuran sumber/bytecode/import, hasil query, dan `range()` ada secara bawaan; lihat `docs/HARDENING.md`.
+Untuk menjalankan program tak tepercaya, gunakan `--max-steps` dan isolasi OS (container/VM) — MORC belum punya sandbox sendiri.
