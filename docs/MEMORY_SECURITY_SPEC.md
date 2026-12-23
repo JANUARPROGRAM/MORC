@@ -44,8 +44,8 @@ Parameter bertipe pinjaman: `make read(f: borrow Handle)`.
 | use-after-free / use-after-move | analisis ownership | compile-time | direncanakan (M5) |
 | double-free | model owned + cleanup deterministik | compile-time | direncanakan (M5) |
 | out-of-bounds | bounds check | runtime (`MORC-R001`); compile-time bila konstan | direncanakan (M3) |
-| null dereference | `null` hanya untuk `Option`, wajib ditangani | compile-time | direncanakan (M2) |
-| variabel belum diinisialisasi | definite assignment | compile-time (`MORC-S005`) | direncanakan (M2) |
+| null dereference | `null` hanya untuk `Option`, wajib ditangani | compile-time | diimplementasikan (M2; lihat §6) |
+| variabel belum diinisialisasi | definite assignment | compile-time (`MORC-S005`) | diimplementasikan (M2; lihat §6) |
 | konflik borrowing | aturan §2.3 | compile-time | direncanakan (M5) |
 | overflow Int | cek runtime | runtime (`MORC-R004`) | direncanakan (M3) |
 
