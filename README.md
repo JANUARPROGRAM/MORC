@@ -351,4 +351,4 @@ Sebelum mengirim perubahan: `sh build.sh test` dan `sh tests/run_hardening.sh bu
 
 [Indeks dokumentasi](docs/README.md) 
 - [Tujuan Proyek (OBJECTIVE.md)](OBJECTIVE.md)
-- [Lisensi MIT (LICENSE)](LICENSE
+- [Lisensi MIT (LICENSE)](LICENSE)
